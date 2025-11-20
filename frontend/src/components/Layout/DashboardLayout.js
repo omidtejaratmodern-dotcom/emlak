@@ -39,6 +39,7 @@ const DashboardLayout = ({ children }) => {
     { path: '/dashboard/profile', icon: User, label: 'پروفایل', roles: ['agent', 'agency', 'admin', 'user'] },
     { path: '/dashboard/settings', icon: Settings, label: 'تغییر رمز عبور', roles: ['agent', 'agency', 'admin', 'user'] },
     { path: '/dashboard/admin/search-fields', icon: Sliders, label: '🔧 مدیریت فیلدهای جستجو', roles: ['admin'], isDivider: true },
+    { path: '/dashboard/admin/saved-searches', icon: BookmarkCheck, label: '🔧 مدیریت جستجوهای ذخیره شده', roles: ['admin'] },
   ];
 
   const filteredMenuItems = menuItems.filter(item => 
