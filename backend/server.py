@@ -565,6 +565,146 @@ async def delete_saved_search_admin(
 
 
 
+# ==================== ADMIN SMS SETTINGS MANAGEMENT ====================
+
+@api_router.get("/admin/sms-settings")
+async def get_sms_settings(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get SMS settings (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get settings from database (should only be one document)
+    settings = await db.sms_settings.find_one({})
+    
+    if not settings:
+        # Return default empty settings
+        return SMSSettings(
+            kavenegar_api_key=None,
+            kavenegar_sender_line=None,
+            sms_enabled=False
+        )
+    
+    # Mask API key for security (show only last 4 characters)
+    if settings.get("kavenegar_api_key"):
+        api_key = settings["kavenegar_api_key"]
+        settings["kavenegar_api_key"] = "*" * (len(api_key) - 4) + api_key[-4:] if len(api_key) > 4 else "****"
+    
+    return SMSSettings(**settings)
+
+@api_router.post("/admin/sms-settings", response_model=SMSSettings)
+async def update_sms_settings(
+    settings_data: SMSSettingsUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update SMS settings (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Check if settings exist
+    existing_settings = await db.sms_settings.find_one({})
+    
+    settings_dict = settings_data.dict(exclude_none=True)
+    settings_dict["updated_at"] = datetime.utcnow()
+    
+    if existing_settings:
+        # Update existing settings
+        settings_dict["id"] = existing_settings["id"]
+        settings_dict["created_at"] = existing_settings["created_at"]
+        
+        # If API key is masked (starts with *), don't update it
+        if settings_dict.get("kavenegar_api_key") and settings_dict["kavenegar_api_key"].startswith("*"):
+            settings_dict["kavenegar_api_key"] = existing_settings["kavenegar_api_key"]
+        
+        settings_obj = SMSSettings(**settings_dict)
+        await db.sms_settings.update_one({"id": existing_settings["id"]}, {"$set": settings_obj.dict()})
+    else:
+        # Create new settings
+        settings_obj = SMSSettings(**settings_dict)
+        await db.sms_settings.insert_one(settings_obj.dict())
+    
+    # Mask API key in response
+    response_settings = settings_obj.dict()
+    if response_settings.get("kavenegar_api_key"):
+        api_key = response_settings["kavenegar_api_key"]
+        response_settings["kavenegar_api_key"] = "*" * (len(api_key) - 4) + api_key[-4:] if len(api_key) > 4 else "****"
+    
+    return SMSSettings(**response_settings)
+
+@api_router.post("/admin/sms-settings/test")
+async def test_sms_settings(
+    current_user: dict = Depends(get_current_user)
+):
+    """Test SMS settings by sending a test message (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get settings
+    settings = await db.sms_settings.find_one({})
+    if not settings or not settings.get("kavenegar_api_key"):
+        raise HTTPException(status_code=400, detail="SMS settings not configured")
+    
+    if not settings.get("test_phone_number"):
+        raise HTTPException(status_code=400, detail="Test phone number not set")
+    
+    try:
+        # Try to import and test KaveNegar
+        from kavenegar import KavenegarAPI
+        from kavenegar.exceptions import APIException, HTTPException as KavHTTPException
+        
+        api = KavenegarAPI(settings["kavenegar_api_key"])
+        
+        # Send test message
+        test_message = "تست ارسال پیامک از پلتفرم املاک - KaveNegar Integration Test"
+        
+        response = api.sms_send({
+            'sender': settings.get("kavenegar_sender_line", "10004346"),
+            'receptor': settings["test_phone_number"],
+            'message': test_message
+        })
+        
+        # Update test status in database
+        await db.sms_settings.update_one(
+            {"id": settings["id"]},
+            {
+                "$set": {
+                    "last_test_at": datetime.utcnow(),
+                    "last_test_status": "success"
+                }
+            }
+        )
+        
+        return {
+            "success": True,
+            "message": "Test SMS sent successfully",
+            "message_id": response[0].messageid if response else None,
+            "status": response[0].status if response else None
+        }
+        
+    except ImportError:
+        raise HTTPException(
+            status_code=500,
+            detail="KaveNegar library not installed. Run: pip install kavenegar"
+        )
+    except (APIException, KavHTTPException) as e:
+        # Update test status as failed
+        await db.sms_settings.update_one(
+            {"id": settings["id"]},
+            {
+                "$set": {
+                    "last_test_at": datetime.utcnow(),
+                    "last_test_status": f"failed: {str(e)}"
+                }
+            }
+        )
+        raise HTTPException(status_code=400, detail=f"SMS test failed: {str(e)}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}")
+
+
+
+
 # ==================== PUBLIC SEARCH FIELDS ENDPOINT ====================
 
 @api_router.get("/search-fields")
