@@ -20,6 +20,7 @@ import SavedSearches from './pages/Dashboard/SavedSearches';
 import Profile from './pages/Dashboard/Profile';
 import Settings from './pages/Dashboard/Settings';
 import AddProperty from './pages/Dashboard/AddProperty';
+import SearchFields from './pages/Dashboard/Admin/SearchFields';
 import Agencies from './pages/Agencies';
 import Agents from './pages/Agents';
 import About from './pages/About';
