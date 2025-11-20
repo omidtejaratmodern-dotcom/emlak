@@ -351,6 +351,16 @@ const AddProperty = () => {
             </div>
           </div>
 
+          {/* Dynamic Custom Fields */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold border-b pb-2">سایر مشخصات</h2>
+            <DynamicFields
+              values={formData.extra_fields}
+              onChange={handleDynamicFieldChange}
+              mode="form"
+            />
+          </div>
+
           {/* Actions */}
           <div className="flex gap-4 pt-4">
             <Button type="submit" disabled={loading} className="bg-[#FF6B6B] hover:bg-[#ff5252]">
