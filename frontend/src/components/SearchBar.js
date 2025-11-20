@@ -21,19 +21,37 @@ const SearchBar = ({ showTabs = true }) => {
   return (
     <div className="w-full">
       {showTabs && (
-        <Tabs value={listingType} onValueChange={setListingType} className="mb-4">
-          <TabsList className="bg-white/10 backdrop-blur-sm border border-white/20">
-            <TabsTrigger value="all" className="data-[state=active]:bg-[#FF6B6B] data-[state=active]:text-white">
+        <div className="mb-4">
+          <div className="inline-flex gap-2 bg-white/10 backdrop-blur-sm border border-white/20 p-1 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setListingType('all')}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                listingType === 'all' ? 'bg-[#FF6B6B] text-white' : 'text-white hover:bg-white/10'
+              }`}
+            >
               همه
-            </TabsTrigger>
-            <TabsTrigger value="sale" className="data-[state=active]:bg-[#FF6B6B] data-[state=active]:text-white">
+            </button>
+            <button
+              type="button"
+              onClick={() => setListingType('sale')}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                listingType === 'sale' ? 'bg-[#FF6B6B] text-white' : 'text-white hover:bg-white/10'
+              }`}
+            >
               برای فروش
-            </TabsTrigger>
-            <TabsTrigger value="rent" className="data-[state=active]:bg-[#FF6B6B] data-[state=active]:text-white">
+            </button>
+            <button
+              type="button"
+              onClick={() => setListingType('rent')}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                listingType === 'rent' ? 'bg-[#FF6B6B] text-white' : 'text-white hover:bg-white/10'
+              }`}
+            >
               برای اجاره
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+            </button>
+          </div>
+        </div>
       )}
 
       <form onSubmit={handleSearch} className="flex gap-2">
