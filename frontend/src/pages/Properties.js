@@ -3,12 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import PropertyCard from '../components/PropertyCard';
-import { getProperties } from '../lib/api';
+import { getProperties, createSavedSearch } from '../lib/api';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Slider } from '../components/ui/slider';
 import { Search, SlidersHorizontal } from 'lucide-react';
+import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
 
 const Properties = () => {
   const [searchParams, setSearchParams] = useSearchParams();
