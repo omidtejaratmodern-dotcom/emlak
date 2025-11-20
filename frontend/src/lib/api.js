@@ -70,7 +70,7 @@ export const reorderSearchFields = (fieldIds) => api.post('/admin/search-fields/
 
 // Public - Get active search fields for rendering
 export const getActiveSearchFields = async () => {
-  const response = await api.get('/admin/search-fields');
-  return response.data.filter(field => field.is_active);
+  const response = await api.get('/search-fields');
+  return response.data;
 };
 
