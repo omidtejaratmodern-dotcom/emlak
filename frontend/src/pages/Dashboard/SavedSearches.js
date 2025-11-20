@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
-import { getSavedSearches } from '../../lib/api';
-import { Search, Trash2 } from 'lucide-react';
+import { getSavedSearches, deleteSavedSearch } from '../../lib/api';
+import { Search, Trash2, ExternalLink } from 'lucide-react';
 import { Button } from '../../components/ui/button';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 const SavedSearches = () => {
   const [searches, setSearches] = useState([]);
