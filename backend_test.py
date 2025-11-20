@@ -239,147 +239,214 @@ class AdminSearchFieldsTester:
             self.log_result("Unauthorized Access Test", False, f"Unauthorized access test error: {str(e)}")
     
     def run_comprehensive_test(self):
-        """Run comprehensive saved search API tests"""
-        print("🚀 Starting Saved Search API Tests...")
+        """Run comprehensive admin search fields API tests"""
+        print("🚀 Starting Admin Search Fields API Tests...")
         print("=" * 60)
         
-        # Step 1: Register two test users
+        # Step 1: Register test users (admin and regular user)
         print("\n📝 Step 1: User Registration")
-        self.user1_token, self.user1_id = self.register_test_user("1")
-        self.user2_token, self.user2_id = self.register_test_user("2")
+        self.admin_token, self.admin_id = self.register_test_user("admin")
+        self.regular_user_token, self.regular_user_id = self.register_test_user("user")
         
-        if not self.user1_token or not self.user2_token:
+        if not self.admin_token or not self.regular_user_token:
             print("❌ Cannot proceed without valid users")
             return False
         
         # Step 2: Test unauthorized access
         print("\n🔒 Step 2: Unauthorized Access Test")
-        self.test_unauthorized_access(None)
+        self.test_unauthorized_access()
         
-        # Step 3: Create saved search for User 1
-        print("\n💾 Step 3: Create Saved Search")
-        test_filters = {
-            "city": "تهران",
-            "property_type": "apartment", 
-            "bedrooms": 2,
-            "min_price": 1000000,
-            "max_price": 5000000,
-            "listing_type": "rent"
-        }
+        # Step 3: Test non-admin access
+        print("\n🚫 Step 3: Non-Admin Access Test")
+        self.test_non_admin_access(self.regular_user_token)
         
-        search_id, search_data = self.create_saved_search(
-            self.user1_token,
-            "آپارتمان دو خوابه تهران",
-            test_filters
-        )
+        # Step 4: Get initial search fields (should show default fields)
+        print("\n📋 Step 4: Get Initial Search Fields")
+        initial_fields = self.get_search_fields(self.admin_token)
         
-        if not search_id:
-            print("❌ Cannot proceed without valid saved search")
+        if initial_fields is None:
+            print("❌ Cannot proceed without being able to get search fields")
             return False
         
-        # Step 4: Verify saved search was created correctly
-        print("\n🔍 Step 4: Verify Saved Search Data")
-        if search_data:
+        initial_count = len(initial_fields)
+        self.log_result("Initial Fields Count", True, f"Found {initial_count} initial search fields")
+        
+        # Verify fields are sorted by order
+        if initial_fields:
+            orders = [field.get("order", 0) for field in initial_fields]
+            is_sorted = orders == sorted(orders)
+            self.log_result("Fields Order Verification", is_sorted, f"Fields {'are' if is_sorted else 'are not'} sorted by order")
+        
+        # Step 5: Create new search field (has_yard checkbox)
+        print("\n💾 Step 5: Create New Search Field")
+        new_field_data = {
+            "name_fa": "حیاط دارد",
+            "name_en": "has_yard",
+            "field_type": "checkbox",
+            "is_active": True,
+            "order": 100
+        }
+        
+        field_id, field_data = self.create_search_field(self.admin_token, new_field_data)
+        
+        if not field_id:
+            print("❌ Cannot proceed without creating a field")
+            return False
+        
+        # Step 6: Verify field was created correctly
+        print("\n🔍 Step 6: Verify Created Field Data")
+        if field_data:
             # Check required fields
-            required_fields = ["id", "name", "filters", "notify", "user_id", "created_at"]
-            missing_fields = [field for field in required_fields if field not in search_data]
+            required_fields = ["id", "name_fa", "name_en", "field_type", "is_active", "order", "created_at"]
+            missing_fields = [field for field in required_fields if field not in field_data]
             
             if not missing_fields:
                 # Verify data integrity
-                if (search_data["name"] == "آپارتمان دو خوابه تهران" and 
-                    search_data["filters"] == test_filters and
-                    search_data["user_id"] == self.user1_id):
-                    self.log_result("Saved Search Data Integrity", True, "All fields correct")
+                if (field_data["name_en"] == "has_yard" and 
+                    field_data["field_type"] == "checkbox" and
+                    field_data["name_fa"] == "حیاط دارد"):
+                    self.log_result("Field Data Integrity", True, "All fields correct")
                 else:
-                    self.log_result("Saved Search Data Integrity", False, "Data mismatch", {
-                        "expected_name": "آپارتمان دو خوابه تهران",
-                        "actual_name": search_data.get("name"),
-                        "expected_user_id": self.user1_id,
-                        "actual_user_id": search_data.get("user_id")
-                    })
+                    self.log_result("Field Data Integrity", False, "Data mismatch")
             else:
-                self.log_result("Saved Search Data Integrity", False, f"Missing fields: {missing_fields}")
+                self.log_result("Field Data Integrity", False, f"Missing fields: {missing_fields}")
         
-        # Step 5: Get saved searches list
-        print("\n📋 Step 5: Get Saved Searches List")
-        searches_list = self.get_saved_searches(self.user1_token)
-        
-        if searches_list:
-            # Verify the created search is in the list
-            found_search = None
-            for search in searches_list:
-                if search.get("id") == search_id:
-                    found_search = search
-                    break
-            
-            if found_search:
-                self.log_result("Search in List Verification", True, "Created search found in list")
-            else:
-                self.log_result("Search in List Verification", False, "Created search not found in list")
-        
-        # Step 6: Test cross-user access
-        print("\n🚫 Step 6: Cross-User Access Test")
-        self.test_cross_user_access(self.user1_token, self.user2_token, search_id)
-        
-        # Step 7: Create another saved search for more comprehensive testing
-        print("\n💾 Step 7: Create Second Saved Search")
-        test_filters_2 = {
-            "city": "اصفهان",
-            "property_type": "villa",
-            "bedrooms": 3,
-            "listing_type": "sale"
+        # Step 7: Test duplicate name_en (should fail)
+        print("\n🚫 Step 7: Test Duplicate name_en")
+        duplicate_field = {
+            "name_fa": "حیاط دارد دوباره",
+            "name_en": "has_yard",  # Same as previous
+            "field_type": "text",
+            "is_active": True,
+            "order": 101
         }
         
-        search_id_2, _ = self.create_saved_search(
-            self.user1_token,
-            "ویلای سه خوابه اصفهان",
-            test_filters_2
-        )
-        
-        # Step 8: Verify multiple searches
-        print("\n📊 Step 8: Multiple Searches Verification")
-        searches_list_updated = self.get_saved_searches(self.user1_token)
-        
-        if searches_list_updated and len(searches_list_updated) >= 2:
-            self.log_result("Multiple Searches Test", True, f"User has {len(searches_list_updated)} saved searches")
-        else:
-            self.log_result("Multiple Searches Test", False, f"Expected at least 2 searches, got {len(searches_list_updated) if searches_list_updated else 0}")
-        
-        # Step 9: Delete first saved search
-        print("\n🗑️ Step 9: Delete Saved Search")
-        delete_success = self.delete_saved_search(self.user1_token, search_id)
-        
-        # Step 10: Verify deletion
-        print("\n✅ Step 10: Verify Deletion")
-        searches_after_delete = self.get_saved_searches(self.user1_token)
-        
-        if searches_after_delete:
-            # Check that deleted search is not in the list
-            deleted_search_found = any(search.get("id") == search_id for search in searches_after_delete)
+        try:
+            headers = {"Authorization": f"Bearer {self.admin_token}"}
+            response = self.session.post(
+                f"{self.backend_url}/admin/search-fields",
+                json=duplicate_field,
+                headers=headers
+            )
             
-            if not deleted_search_found:
-                self.log_result("Deletion Verification", True, "Deleted search not found in list (correct)")
+            if response.status_code == 400:
+                self.log_result("Duplicate name_en Test", True, "Correctly rejected duplicate name_en (400)")
             else:
-                self.log_result("Deletion Verification", False, "Deleted search still found in list")
+                self.log_result("Duplicate name_en Test", False, f"Should reject duplicate name_en but got: {response.status_code}")
+        except Exception as e:
+            self.log_result("Duplicate name_en Test", False, f"Error testing duplicate name_en: {str(e)}")
         
-        # Step 11: Test deleting non-existent search
-        print("\n🔍 Step 11: Delete Non-Existent Search Test")
-        fake_search_id = str(uuid.uuid4())
-        headers = {"Authorization": f"Bearer {self.user1_token}"}
+        # Step 8: Update the created field
+        print("\n✏️ Step 8: Update Search Field")
+        updated_field_data = {
+            "name_fa": "حیاط دارد (ویرایش شده)",
+            "name_en": "has_yard_updated",
+            "field_type": "checkbox",
+            "is_active": True,
+            "order": 50
+        }
+        
+        updated_field = self.update_search_field(self.admin_token, field_id, updated_field_data)
+        
+        if updated_field:
+            if updated_field.get("name_fa") == "حیاط دارد (ویرایش شده)":
+                self.log_result("Field Update Verification", True, "Field updated correctly")
+            else:
+                self.log_result("Field Update Verification", False, "Field update data mismatch")
+        
+        # Step 9: Create a select field with options
+        print("\n📝 Step 9: Create Select Field with Options")
+        select_field_data = {
+            "name_fa": "نوع پارکینگ",
+            "name_en": "parking_type",
+            "field_type": "select",
+            "options": [
+                {"label": "ندارد", "value": "none"},
+                {"label": "یک خودرو", "value": "single"},
+                {"label": "دو خودرو", "value": "double"}
+            ],
+            "is_active": True,
+            "order": 60
+        }
+        
+        select_field_id, select_field_data_response = self.create_search_field(self.admin_token, select_field_data)
+        
+        if select_field_data_response and select_field_data_response.get("options"):
+            options_count = len(select_field_data_response["options"])
+            self.log_result("Select Field Options", True, f"Select field created with {options_count} options")
+        else:
+            self.log_result("Select Field Options", False, "Select field missing options")
+        
+        # Step 10: Get updated fields list
+        print("\n📋 Step 10: Get Updated Fields List")
+        updated_fields = self.get_search_fields(self.admin_token)
+        
+        if updated_fields:
+            new_count = len(updated_fields)
+            expected_count = initial_count + 2  # We added 2 fields
+            
+            if new_count == expected_count:
+                self.log_result("Updated Fields Count", True, f"Field count increased correctly ({initial_count} → {new_count})")
+            else:
+                self.log_result("Updated Fields Count", False, f"Expected {expected_count} fields, got {new_count}")
+        
+        # Step 11: Test reordering fields
+        print("\n🔄 Step 11: Test Field Reordering")
+        if updated_fields and len(updated_fields) >= 2:
+            # Get field IDs for reordering
+            field_ids = [field["id"] for field in updated_fields]
+            # Reverse the order
+            reversed_field_ids = field_ids[::-1]
+            
+            reorder_success = self.reorder_search_fields(self.admin_token, reversed_field_ids)
+            
+            if reorder_success:
+                # Verify reordering worked
+                reordered_fields = self.get_search_fields(self.admin_token)
+                if reordered_fields:
+                    # Check if first field is now different
+                    if reordered_fields[0]["id"] != updated_fields[0]["id"]:
+                        self.log_result("Reorder Verification", True, "Fields reordered successfully")
+                    else:
+                        self.log_result("Reorder Verification", False, "Fields order unchanged after reorder")
+        
+        # Step 12: Delete the created fields
+        print("\n🗑️ Step 12: Delete Created Fields")
+        if field_id:
+            delete_success_1 = self.delete_search_field(self.admin_token, field_id)
+        
+        if select_field_id:
+            delete_success_2 = self.delete_search_field(self.admin_token, select_field_id)
+        
+        # Step 13: Verify deletion
+        print("\n✅ Step 13: Verify Field Deletion")
+        final_fields = self.get_search_fields(self.admin_token)
+        
+        if final_fields:
+            final_count = len(final_fields)
+            if final_count == initial_count:
+                self.log_result("Deletion Verification", True, f"Field count returned to initial ({final_count})")
+            else:
+                self.log_result("Deletion Verification", False, f"Expected {initial_count} fields after deletion, got {final_count}")
+        
+        # Step 14: Test deleting non-existent field
+        print("\n🔍 Step 14: Delete Non-Existent Field Test")
+        fake_field_id = str(uuid.uuid4())
         
         try:
+            headers = {"Authorization": f"Bearer {self.admin_token}"}
             response = self.session.delete(
-                f"{self.backend_url}/saved-searches/{fake_search_id}",
+                f"{self.backend_url}/admin/search-fields/{fake_field_id}",
                 headers=headers
             )
             
             if response.status_code == 404:
-                self.log_result("Delete Non-Existent Search", True, "Correctly returned 404 for non-existent search")
+                self.log_result("Delete Non-Existent Field", True, "Correctly returned 404 for non-existent field")
             else:
-                self.log_result("Delete Non-Existent Search", False, f"Expected 404, got {response.status_code}")
+                self.log_result("Delete Non-Existent Field", False, f"Expected 404, got {response.status_code}")
                 
         except Exception as e:
-            self.log_result("Delete Non-Existent Search", False, f"Error testing non-existent search: {str(e)}")
+            self.log_result("Delete Non-Existent Field", False, f"Error testing non-existent field: {str(e)}")
         
         # Final summary
         print("\n" + "=" * 60)
