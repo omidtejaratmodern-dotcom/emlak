@@ -596,6 +596,143 @@ async def delete_saved_search(
     return {"message": "Saved search deleted successfully"}
 
 
+
+
+# ==================== ADMIN PROPERTIES MANAGEMENT ====================
+
+@api_router.get("/admin/properties")
+async def get_all_properties_admin(
+    current_user: dict = Depends(get_current_user),
+    skip: int = 0,
+    limit: int = 50,
+    status: Optional[str] = None,
+    property_type: Optional[str] = None,
+    listing_type: Optional[str] = None,
+    search: Optional[str] = None
+):
+    """Get all properties from all users (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Build query
+    query = {}
+    if status:
+        query["status"] = status
+    if property_type:
+        query["property_type"] = property_type
+    if listing_type:
+        query["listing_type"] = listing_type
+    if search:
+        query["$or"] = [
+            {"title": {"$regex": search, "$options": "i"}},
+            {"address": {"$regex": search, "$options": "i"}},
+            {"city": {"$regex": search, "$options": "i"}}
+        ]
+    
+    # Get properties
+    properties = await db.properties.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    total = await db.properties.count_documents(query)
+    
+    # Enrich with agent info
+    enriched_properties = []
+    for prop in properties:
+        agent = await db.users.find_one({"id": prop["agent_id"]}, {"username": 1, "email": 1, "full_name": 1})
+        prop_obj = Property(**prop)
+        enriched_prop = prop_obj.dict()
+        enriched_prop["agent_info"] = {
+            "username": agent.get("username", "Unknown") if agent else "Unknown",
+            "email": agent.get("email", "") if agent else "",
+            "full_name": agent.get("full_name", "") if agent else ""
+        }
+        enriched_properties.append(enriched_prop)
+    
+    return {
+        "properties": enriched_properties,
+        "total": total,
+        "skip": skip,
+        "limit": limit
+    }
+
+@api_router.put("/admin/properties/{property_id}")
+async def update_property_admin(
+    property_id: str,
+    property_data: PropertyCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update any property (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Check if property exists
+    property_doc = await db.properties.find_one({"id": property_id})
+    if not property_doc:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Update property
+    property_dict = property_data.dict()
+    property_dict["id"] = property_id
+    property_dict["slug"] = property_doc["slug"]
+    property_dict["agent_id"] = property_doc["agent_id"]
+    property_dict["agency_id"] = property_doc.get("agency_id")
+    property_dict["images"] = property_doc.get("images", [])
+    property_dict["images_360"] = property_doc.get("images_360", [])
+    property_dict["views"] = property_doc.get("views", 0)
+    property_dict["created_at"] = property_doc["created_at"]
+    property_dict["updated_at"] = datetime.utcnow()
+    
+    property_obj = Property(**property_dict)
+    await db.properties.update_one({"id": property_id}, {"$set": property_obj.dict()})
+    
+    return property_obj
+
+@api_router.patch("/admin/properties/{property_id}/status")
+async def update_property_status_admin(
+    property_id: str,
+    status: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update property status (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Validate status
+    valid_statuses = ["pending", "published", "sold", "rented"]
+    if status not in valid_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {valid_statuses}")
+    
+    # Check if property exists
+    property_doc = await db.properties.find_one({"id": property_id})
+    if not property_doc:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Update status
+    await db.properties.update_one(
+        {"id": property_id},
+        {"$set": {"status": status, "updated_at": datetime.utcnow()}}
+    )
+    
+    return {"message": f"Property status updated to {status}", "property_id": property_id, "status": status}
+
+@api_router.delete("/admin/properties/{property_id}")
+async def delete_property_admin(
+    property_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete any property (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Check if property exists
+    property_doc = await db.properties.find_one({"id": property_id})
+    if not property_doc:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Delete property
+    await db.properties.delete_one({"id": property_id})
+    
+    return {"message": "Property deleted successfully", "property_id": property_id}
+
+
 # ==================== ADMIN SAVED SEARCHES MANAGEMENT ====================
 
 @api_router.get("/admin/saved-searches")
