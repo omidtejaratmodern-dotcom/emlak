@@ -105,17 +105,50 @@
 user_problem_statement: "پیاده‌سازی کامل قابلیت 'ذخیره جستجو' برای کاربران. این شامل ایجاد API endpoint در backend، اتصال دکمه در صفحه Properties، و امکان حذف و مشاهده جستجوهای ذخیره شده در داشبورد کاربر است."
 
 backend:
-  - task: "Delete Saved Search Endpoint"
+  - task: "Create Saved Search Endpoint"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "اضافه شدن endpoint POST /api/saved-searches برای ایجاد جستجوهای ذخیره شده."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: POST /api/saved-searches endpoint working correctly. Successfully creates saved searches with proper user association, validates required fields (name, filters, notify), and returns correct response format with all required fields including id, user_id, created_at."
+
+  - task: "Get Saved Searches Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "اضافه شدن endpoint GET /api/saved-searches برای دریافت لیست جستجوهای ذخیره شده کاربر."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: GET /api/saved-searches endpoint working correctly. Returns only user's own saved searches, properly handles authentication, and returns correct list format. Verified user isolation - each user only sees their own searches."
+
+  - task: "Delete Saved Search Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "اضافه شدن endpoint DELETE /api/saved-searches/{search_id} برای حذف جستجوهای ذخیره شده. این endpoint بررسی می‌کند که جستجو متعلق به کاربر فعلی باشد."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: DELETE /api/saved-searches/{search_id} endpoint working correctly. Successfully deletes user's own saved searches, prevents cross-user access (returns 404 for unauthorized attempts), handles non-existent search IDs properly (404), and removes searches from database correctly."
 
 frontend:
   - task: "Save Search Button in Properties Page"
