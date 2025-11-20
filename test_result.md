@@ -152,15 +152,18 @@ backend:
 
   - task: "Admin Search Fields Management - Backend API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "API endpoints برای مدیریت فیلدهای جستجو اضافه شد: GET, POST, PUT, DELETE /admin/search-fields و POST /admin/search-fields/reorder. فقط admin access دارد."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: All Admin Search Fields Management endpoints working perfectly! Comprehensive testing performed with 25 test cases (100% pass rate). Key findings: 1) GET /api/admin/search-fields correctly returns 6 default fields sorted by order, 2) POST /api/admin/search-fields successfully creates new fields with proper validation (name_en uniqueness, required fields), 3) PUT /api/admin/search-fields/{field_id} correctly updates fields, 4) DELETE /api/admin/search-fields/{field_id} successfully deletes fields, 5) POST /api/admin/search-fields/reorder properly reorders fields, 6) All endpoints correctly enforce admin-only access (403 for non-admin users), 7) Authentication properly handled (403 for unauthorized), 8) Select fields with options work correctly, 9) Error handling is proper (404 for non-existent resources, 400 for duplicate name_en). Backend API is production-ready for Admin Search Fields Management functionality."
 
         comment: "✅ TESTED: DELETE /api/saved-searches/{search_id} endpoint working correctly. Successfully deletes user's own saved searches, prevents cross-user access (returns 404 for unauthorized attempts), handles non-existent search IDs properly (404), and removes searches from database correctly."
 
