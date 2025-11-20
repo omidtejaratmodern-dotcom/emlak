@@ -44,16 +44,16 @@ class AdminSearchFieldsTester:
         if details and not success:
             print(f"   Details: {details}")
     
-    def register_test_user(self, username_suffix="1"):
+    def register_test_user(self, role="user"):
         """Register a test user and return token"""
         try:
             user_data = {
-                "username": f"testuser_saved_search_{username_suffix}_{uuid.uuid4().hex[:8]}",
-                "email": f"test_saved_search_{username_suffix}_{uuid.uuid4().hex[:8]}@example.com",
+                "username": f"testuser_{role}_{uuid.uuid4().hex[:8]}",
+                "email": f"test_{role}_{uuid.uuid4().hex[:8]}@example.com",
                 "password": "TestPassword123!",
-                "full_name": f"Test User {username_suffix}",
-                "phone": f"09123456{username_suffix}89",
-                "role": "user"
+                "full_name": f"Test {role.title()} User",
+                "phone": f"09123456789",
+                "role": role
             }
             
             response = self.session.post(f"{self.backend_url}/auth/register", json=user_data)
@@ -62,14 +62,14 @@ class AdminSearchFieldsTester:
                 data = response.json()
                 token = data.get("access_token")
                 user_id = data.get("user", {}).get("id")
-                self.log_result(f"User Registration {username_suffix}", True, f"User registered successfully with ID: {user_id}")
+                self.log_result(f"{role.title()} User Registration", True, f"{role.title()} user registered successfully with ID: {user_id}")
                 return token, user_id
             else:
-                self.log_result(f"User Registration {username_suffix}", False, f"Registration failed: {response.status_code}", response.text)
+                self.log_result(f"{role.title()} User Registration", False, f"Registration failed: {response.status_code}", response.text)
                 return None, None
                 
         except Exception as e:
-            self.log_result(f"User Registration {username_suffix}", False, f"Registration error: {str(e)}")
+            self.log_result(f"{role.title()} User Registration", False, f"Registration error: {str(e)}")
             return None, None
     
     def create_saved_search(self, token, search_name, filters):
