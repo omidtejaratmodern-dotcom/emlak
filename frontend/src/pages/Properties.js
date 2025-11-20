@@ -11,6 +11,7 @@ import { Slider } from '../components/ui/slider';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
+import DynamicFields from '../components/DynamicFields';
 
 const Properties = () => {
   const { user } = useAuth();
