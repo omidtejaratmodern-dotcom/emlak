@@ -59,3 +59,18 @@ export const getDashboardStats = () => api.get('/dashboard/stats');
 
 // Categories
 export const getCategoryStats = () => api.get('/categories/stats');
+
+
+// Admin - Search Fields Management
+export const getSearchFields = () => api.get('/admin/search-fields');
+export const createSearchField = (data) => api.post('/admin/search-fields', data);
+export const updateSearchField = (id, data) => api.put(`/admin/search-fields/${id}`, data);
+export const deleteSearchField = (id) => api.delete(`/admin/search-fields/${id}`);
+export const reorderSearchFields = (fieldIds) => api.post('/admin/search-fields/reorder', fieldIds);
+
+// Public - Get active search fields for rendering
+export const getActiveSearchFields = async () => {
+  const response = await api.get('/admin/search-fields');
+  return response.data.filter(field => field.is_active);
+};
+
