@@ -22,6 +22,7 @@ import Settings from './pages/Dashboard/Settings';
 import AddProperty from './pages/Dashboard/AddProperty';
 import SearchFields from './pages/Dashboard/Admin/SearchFields';
 import AllSavedSearches from './pages/Dashboard/Admin/AllSavedSearches';
+import SMSSettings from './pages/Dashboard/Admin/SMSSettings';
 import Agencies from './pages/Agencies';
 import Agents from './pages/Agents';
 import About from './pages/About';
