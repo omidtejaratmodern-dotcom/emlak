@@ -268,6 +268,45 @@ const Properties = () => {
       </div>
 
       <Footer />
+
+      {/* Save Search Modal */}
+      {showSaveModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 className="text-xl font-bold mb-4">ذخیره جستجو</h3>
+            <div className="mb-4">
+              <label className="block text-sm font-semibold mb-2">نام جستجو</label>
+              <Input
+                placeholder="مثال: آپارتمان 2 خوابه در تهران"
+                value={searchName}
+                onChange={(e) => setSearchName(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    saveSear();
+                  }
+                }}
+              />
+            </div>
+            <div className="flex gap-3 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowSaveModal(false);
+                  setSearchName('');
+                }}
+              >
+                انصراف
+              </Button>
+              <Button
+                onClick={saveSear}
+                className="bg-[#FF6B6B] hover:bg-[#ff5252]"
+              >
+                ذخیره
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
