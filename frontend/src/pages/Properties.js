@@ -22,15 +22,16 @@ const Properties = () => {
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [searchName, setSearchName] = useState('');
   
-  const [filters, setFilters] = useState({
-    listing_type: searchParams.get('listing_type') || '',
-    property_type: searchParams.get('property_type') || '',
-    min_price: searchParams.get('min_price') || '',
-    max_price: searchParams.get('max_price') || '',
-    bedrooms: searchParams.get('bedrooms') || '',
-    city: searchParams.get('city') || '',
-    search: searchParams.get('search') || '',
-  });
+  // Initialize filters from URL params
+  const initializeFilters = () => {
+    const params = {};
+    for (const [key, value] of searchParams.entries()) {
+      params[key] = value;
+    }
+    return params;
+  };
+
+  const [filters, setFilters] = useState(initializeFilters());
 
   useEffect(() => {
     fetchProperties();
