@@ -74,6 +74,49 @@ const Properties = () => {
     setSearchParams(new URLSearchParams());
   };
 
+  const handleSaveSearch = async () => {
+    if (!user) {
+      toast.error('برای ذخیره جستجو باید وارد شوید');
+      return;
+    }
+
+    // Check if any filter is applied
+    const hasFilters = Object.values(filters).some(v => v);
+    if (!hasFilters) {
+      toast.error('لطفا ابتدا فیلترها را اعمال کنید');
+      return;
+    }
+
+    setShowSaveModal(true);
+  };
+
+  const saveSear = async () => {
+    if (!searchName.trim()) {
+      toast.error('لطفا نام جستجو را وارد کنید');
+      return;
+    }
+
+    try {
+      // Filter out empty values
+      const activeFilters = Object.fromEntries(
+        Object.entries(filters).filter(([_, value]) => value)
+      );
+
+      await createSavedSearch({
+        name: searchName,
+        filters: activeFilters,
+        notify: true
+      });
+
+      toast.success('جستجو با موفقیت ذخیره شد');
+      setShowSaveModal(false);
+      setSearchName('');
+    } catch (error) {
+      console.error('Failed to save search:', error);
+      toast.error('خطا در ذخیره جستجو');
+    }
+  };
+
   return (
     <div className="min-h-screen">
       <Header />
