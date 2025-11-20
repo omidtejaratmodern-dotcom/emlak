@@ -14,7 +14,8 @@ import {
   Settings,
   Star,
   Sliders,
-  BookmarkCheck
+  BookmarkCheck,
+  Smartphone
 } from 'lucide-react';
 
 const DashboardLayout = ({ children }) => {
