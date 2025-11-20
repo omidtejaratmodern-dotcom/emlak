@@ -365,6 +365,45 @@ const AddProperty = () => {
             />
           </div>
 
+          {/* Images Upload */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold border-b pb-2">تصاویر و ویدیو</h2>
+            
+            {/* Regular Images */}
+            <ImageUploader
+              images={formData.images}
+              onChange={(newImages) => setFormData({ ...formData, images: newImages })}
+              maxImages={20}
+              type="regular"
+              label="تصاویر معمولی ملک"
+            />
+
+            {/* 360 Degree Images */}
+            <ImageUploader
+              images={formData.images_360}
+              onChange={(newImages) => setFormData({ ...formData, images_360: newImages })}
+              maxImages={5}
+              type="360"
+              label="تصاویر 360 درجه (پانوراما)"
+            />
+
+            {/* Video URL */}
+            <div>
+              <label className="block text-sm font-semibold mb-2">
+                لینک ویدیو (آپارات یا یوتیوب)
+              </label>
+              <Input
+                type="url"
+                placeholder="https://www.aparat.com/v/... یا https://www.youtube.com/watch?v=..."
+                value={formData.video_url}
+                onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                می‌توانید لینک ویدیو از آپارات یا یوتیوب را وارد کنید
+              </p>
+            </div>
+          </div>
+
           {/* Actions */}
           <div className="flex gap-4 pt-4">
             <Button type="submit" disabled={loading} className="bg-[#FF6B6B] hover:bg-[#ff5252]">
