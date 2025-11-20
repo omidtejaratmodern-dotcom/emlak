@@ -78,6 +78,15 @@ export const getSMSSettings = () => api.get('/admin/sms-settings');
 export const updateSMSSettings = (data) => api.post('/admin/sms-settings', data);
 export const testSMSSettings = () => api.post('/admin/sms-settings/test');
 
+// Property Image Upload
+export const uploadPropertyImages = (formData) => api.post('/properties/upload-images', formData, {
+  headers: { 'Content-Type': 'multipart/form-data' }
+});
+export const upload360Images = (formData) => api.post('/properties/upload-360-images', formData, {
+  headers: { 'Content-Type': 'multipart/form-data' }
+});
+export const deletePropertyImage = (imageUrl) => api.delete('/properties/delete-image', { params: { image_url: imageUrl } });
+
 // Public - Get active search fields for rendering
 export const getActiveSearchFields = async () => {
   const response = await api.get('/search-fields');
