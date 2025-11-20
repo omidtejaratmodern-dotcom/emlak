@@ -31,6 +31,7 @@ const AddProperty = () => {
     latitude: '',
     longitude: '',
     amenities: [],
+    extra_fields: {}, // برای فیلدهای داینامیک
   });
 
   const amenitiesList = [
