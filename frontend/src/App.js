@@ -58,6 +58,10 @@ function AppContent() {
         <Route path="/" element={<Home />} />
         <Route path="/properties" element={<Properties />} />
         <Route path="/properties/:id" element={<PropertyDetail />} />
+        <Route path="/agencies" element={<Agencies />} />
+        <Route path="/agents" element={<Agents />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
@@ -71,6 +75,10 @@ function AppContent() {
                 <Route path="properties" element={<MyProperties />} />
                 <Route path="favorites" element={<Favorites />} />
                 <Route path="messages" element={<Messages />} />
+                <Route path="reviews" element={<Reviews />} />
+                <Route path="saved-searches" element={<SavedSearches />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="settings" element={<Settings />} />
               </Routes>
             </ProtectedRoute>
           }
