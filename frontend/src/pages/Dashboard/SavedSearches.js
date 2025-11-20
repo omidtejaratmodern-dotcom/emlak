@@ -62,23 +62,36 @@ const SavedSearches = () => {
               <div key={search.id} className="bg-white rounded-lg shadow-md p-6">
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="font-semibold text-lg">{search.name}</h3>
-                  <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-red-500 hover:text-red-700"
+                    onClick={() => handleDelete(search.id)}
+                  >
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
-                <div className="text-sm text-slate-600 space-y-1">
+                <div className="text-sm text-slate-600 space-y-1 mb-4">
                   {Object.entries(search.filters).map(([key, value]) => (
                     <div key={key}>
                       <span className="font-medium">{key}:</span> {value}
                     </div>
                   ))}
                 </div>
-                <div className="mt-4">
+                <div className="flex items-center justify-between">
                   <span className={`text-xs px-2 py-1 rounded ${
                     search.notify ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
                   }`}>
                     {search.notify ? 'اعلان فعال' : 'اعلان غیرفعال'}
                   </span>
+                  <Button 
+                    size="sm" 
+                    onClick={() => applySearch(search.filters)}
+                    className="bg-[#FF6B6B] hover:bg-[#ff5252]"
+                  >
+                    <ExternalLink className="w-4 h-4 ml-1" />
+                    مشاهده نتایج
+                  </Button>
                 </div>
               </div>
             ))}
