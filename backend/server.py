@@ -1,0 +1,595 @@
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, status, UploadFile, File, Query
+from fastapi.staticfiles import StaticFiles
+from dotenv import load_dotenv
+from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+import os
+import logging
+from pathlib import Path
+from typing import List, Optional
+from datetime import datetime
+
+from models import *
+from auth import (
+    get_password_hash, verify_password, create_access_token,
+    get_current_user, require_role
+)
+from utils import generate_unique_slug, save_uploaded_file
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+# MongoDB connection
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+# Create uploads directory
+UPLOAD_DIR = ROOT_DIR / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+# Create the main app
+app = FastAPI()
+
+# Mount static files
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
+
+# Create API router
+api_router = APIRouter(prefix="/api")
+
+# ==================== AUTH ENDPOINTS ====================
+
+@api_router.post("/auth/register", response_model=Token)
+async def register(user_data: UserCreate):
+    # Check if user exists
+    existing_user = await db.users.find_one({"$or": [
+        {"username": user_data.username},
+        {"email": user_data.email}
+    ]})
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username or email already registered"
+        )
+    
+    # Create user
+    user_dict = user_data.dict()
+    user_dict["password"] = get_password_hash(user_dict["password"])
+    user_obj = User(**user_dict)
+    await db.users.insert_one(user_obj.dict())
+    
+    # Generate token
+    token = create_access_token(data={
+        "sub": user_obj.id,
+        "username": user_obj.username,
+        "role": user_obj.role
+    })
+    
+    return Token(access_token=token, user=user_obj)
+
+@api_router.post("/auth/login", response_model=Token)
+async def login(credentials: LoginRequest):
+    user = await db.users.find_one({"username": credentials.username})
+    if not user or not verify_password(credentials.password, user["password"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password"
+        )
+    
+    if not user.get("is_active", True):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User account is disabled"
+        )
+    
+    token = create_access_token(data={
+        "sub": user["id"],
+        "username": user["username"],
+        "role": user["role"]
+    })
+    
+    user_obj = User(**user)
+    return Token(access_token=token, user=user_obj)
+
+@api_router.get("/auth/me", response_model=User)
+async def get_me(current_user: dict = Depends(get_current_user)):
+    user = await db.users.find_one({"id": current_user["sub"]})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return User(**user)
+
+# ==================== PROPERTY ENDPOINTS ====================
+
+@api_router.get("/properties")
+async def get_properties(
+    skip: int = 0,
+    limit: int = 20,
+    listing_type: Optional[str] = None,
+    property_type: Optional[str] = None,
+    min_price: Optional[float] = None,
+    max_price: Optional[float] = None,
+    bedrooms: Optional[int] = None,
+    city: Optional[str] = None,
+    featured: Optional[bool] = None,
+    search: Optional[str] = None,
+    status: str = "published"
+):
+    query = {"status": status}
+    
+    if listing_type:
+        query["listing_type"] = listing_type
+    if property_type:
+        query["property_type"] = property_type
+    if min_price:
+        query["price"] = {"$gte": min_price}
+    if max_price:
+        query.setdefault("price", {})["$lte"] = max_price
+    if bedrooms:
+        query["bedrooms"] = bedrooms
+    if city:
+        query["city"] = {"$regex": city, "$options": "i"}
+    if featured is not None:
+        query["featured"] = featured
+    if search:
+        query["$or"] = [
+            {"title": {"$regex": search, "$options": "i"}},
+            {"description": {"$regex": search, "$options": "i"}},
+            {"address": {"$regex": search, "$options": "i"}}
+        ]
+    
+    properties = await db.properties.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    total = await db.properties.count_documents(query)
+    
+    return {
+        "properties": [Property(**prop) for prop in properties],
+        "total": total,
+        "skip": skip,
+        "limit": limit
+    }
+
+@api_router.get("/properties/{property_id}", response_model=Property)
+async def get_property(property_id: str):
+    property_data = await db.properties.find_one({"id": property_id})
+    if not property_data:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Increment views
+    await db.properties.update_one(
+        {"id": property_id},
+        {"$inc": {"views": 1}}
+    )
+    property_data["views"] += 1
+    
+    return Property(**property_data)
+
+@api_router.post("/properties", response_model=Property)
+async def create_property(
+    property_data: PropertyCreate,
+    current_user: dict = Depends(require_role(["agent", "agency", "admin"]))
+):
+    # Generate unique slug
+    existing_properties = await db.properties.find({}, {"slug": 1}).to_list(1000)
+    existing_slugs = [p.get("slug", "") for p in existing_properties]
+    slug = generate_unique_slug(property_data.title, existing_slugs)
+    
+    # Get user details
+    user = await db.users.find_one({"id": current_user["sub"]})
+    
+    property_dict = property_data.dict()
+    property_dict["slug"] = slug
+    property_dict["agent_id"] = current_user["sub"]
+    property_dict["agency_id"] = user.get("agency_id")
+    
+    property_obj = Property(**property_dict)
+    await db.properties.insert_one(property_obj.dict())
+    
+    # Update agency property count
+    if property_obj.agency_id:
+        await db.agencies.update_one(
+            {"id": property_obj.agency_id},
+            {"$inc": {"total_properties": 1}}
+        )
+    
+    return property_obj
+
+@api_router.put("/properties/{property_id}", response_model=Property)
+async def update_property(
+    property_id: str,
+    property_data: PropertyCreate,
+    current_user: dict = Depends(require_role(["agent", "agency", "admin"]))
+):
+    existing_property = await db.properties.find_one({"id": property_id})
+    if not existing_property:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Check ownership
+    if current_user["role"] != "admin" and existing_property["agent_id"] != current_user["sub"]:
+        raise HTTPException(status_code=403, detail="Not authorized to update this property")
+    
+    property_dict = property_data.dict()
+    property_dict["updated_at"] = datetime.utcnow()
+    
+    await db.properties.update_one(
+        {"id": property_id},
+        {"$set": property_dict}
+    )
+    
+    updated_property = await db.properties.find_one({"id": property_id})
+    return Property(**updated_property)
+
+@api_router.delete("/properties/{property_id}")
+async def delete_property(
+    property_id: str,
+    current_user: dict = Depends(require_role(["agent", "agency", "admin"]))
+):
+    existing_property = await db.properties.find_one({"id": property_id})
+    if not existing_property:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Check ownership
+    if current_user["role"] != "admin" and existing_property["agent_id"] != current_user["sub"]:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this property")
+    
+    await db.properties.delete_one({"id": property_id})
+    
+    # Update agency property count
+    if existing_property.get("agency_id"):
+        await db.agencies.update_one(
+            {"id": existing_property["agency_id"]},
+            {"$inc": {"total_properties": -1}}
+        )
+    
+    return {"message": "Property deleted successfully"}
+
+@api_router.post("/properties/{property_id}/upload-image")
+async def upload_property_image(
+    property_id: str,
+    file: UploadFile = File(...),
+    current_user: dict = Depends(require_role(["agent", "agency", "admin"]))
+):
+    property_data = await db.properties.find_one({"id": property_id})
+    if not property_data:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Check ownership
+    if current_user["role"] != "admin" and property_data["agent_id"] != current_user["sub"]:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Save file
+    file_path = await save_uploaded_file(file)
+    
+    # Add to property images
+    await db.properties.update_one(
+        {"id": property_id},
+        {"$push": {"images": file_path}}
+    )
+    
+    return {"url": file_path}
+
+# ==================== AGENCY ENDPOINTS ====================
+
+@api_router.get("/agencies")
+async def get_agencies(skip: int = 0, limit: int = 20):
+    agencies = await db.agencies.find().skip(skip).limit(limit).to_list(limit)
+    total = await db.agencies.count_documents({})
+    return {
+        "agencies": [Agency(**agency) for agency in agencies],
+        "total": total
+    }
+
+@api_router.get("/agencies/{agency_id}", response_model=Agency)
+async def get_agency(agency_id: str):
+    agency = await db.agencies.find_one({"id": agency_id})
+    if not agency:
+        raise HTTPException(status_code=404, detail="Agency not found")
+    return Agency(**agency)
+
+@api_router.post("/agencies", response_model=Agency)
+async def create_agency(
+    agency_data: AgencyCreate,
+    current_user: dict = Depends(require_role(["admin"]))
+):
+    agency_dict = agency_data.dict()
+    agency_dict["owner_id"] = current_user["sub"]
+    agency_obj = Agency(**agency_dict)
+    await db.agencies.insert_one(agency_obj.dict())
+    return agency_obj
+
+# ==================== AGENT ENDPOINTS ====================
+
+@api_router.get("/agents")
+async def get_agents(skip: int = 0, limit: int = 20, agency_id: Optional[str] = None):
+    query = {"role": "agent"}
+    if agency_id:
+        query["agency_id"] = agency_id
+    
+    agents = await db.users.find(query).skip(skip).limit(limit).to_list(limit)
+    total = await db.users.count_documents(query)
+    
+    return {
+        "agents": [User(**agent) for agent in agents],
+        "total": total
+    }
+
+# ==================== LEAD ENDPOINTS ====================
+
+@api_router.post("/leads", response_model=Lead)
+async def create_lead(lead_data: LeadCreate):
+    lead_obj = Lead(**lead_data.dict())
+    await db.leads.insert_one(lead_obj.dict())
+    return lead_obj
+
+@api_router.get("/leads")
+async def get_leads(
+    skip: int = 0,
+    limit: int = 20,
+    current_user: dict = Depends(require_role(["agent", "agency", "admin"]))
+):
+    # Get user's properties to filter leads
+    user_properties = await db.properties.find({"agent_id": current_user["sub"]}).to_list(1000)
+    property_ids = [p["id"] for p in user_properties]
+    
+    query = {"property_id": {"$in": property_ids}}
+    if current_user["role"] == "admin":
+        query = {}  # Admin sees all leads
+    
+    leads = await db.leads.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    total = await db.leads.count_documents(query)
+    
+    return {
+        "leads": [Lead(**lead) for lead in leads],
+        "total": total
+    }
+
+# ==================== MESSAGE ENDPOINTS ====================
+
+@api_router.post("/messages", response_model=Message)
+async def create_message(
+    message_data: MessageCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    message_dict = message_data.dict()
+    message_dict["sender_id"] = current_user["sub"]
+    message_obj = Message(**message_dict)
+    await db.messages.insert_one(message_obj.dict())
+    return message_obj
+
+@api_router.get("/messages")
+async def get_messages(
+    skip: int = 0,
+    limit: int = 20,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {"$or": [
+        {"sender_id": current_user["sub"]},
+        {"receiver_id": current_user["sub"]}
+    ]}
+    
+    messages = await db.messages.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    total = await db.messages.count_documents(query)
+    
+    return {
+        "messages": [Message(**msg) for msg in messages],
+        "total": total
+    }
+
+@api_router.put("/messages/{message_id}/read")
+async def mark_message_read(
+    message_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    await db.messages.update_one(
+        {"id": message_id, "receiver_id": current_user["sub"]},
+        {"$set": {"is_read": True}}
+    )
+    return {"message": "Message marked as read"}
+
+# ==================== FAVORITE ENDPOINTS ====================
+
+@api_router.post("/favorites")
+async def add_favorite(
+    property_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    # Check if already favorited
+    existing = await db.favorites.find_one({
+        "user_id": current_user["sub"],
+        "property_id": property_id
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Already in favorites")
+    
+    favorite_obj = Favorite(user_id=current_user["sub"], property_id=property_id)
+    await db.favorites.insert_one(favorite_obj.dict())
+    return favorite_obj
+
+@api_router.delete("/favorites/{property_id}")
+async def remove_favorite(
+    property_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    await db.favorites.delete_one({
+        "user_id": current_user["sub"],
+        "property_id": property_id
+    })
+    return {"message": "Removed from favorites"}
+
+@api_router.get("/favorites")
+async def get_favorites(
+    skip: int = 0,
+    limit: int = 20,
+    current_user: dict = Depends(get_current_user)
+):
+    favorites = await db.favorites.find({"user_id": current_user["sub"]}).skip(skip).limit(limit).to_list(limit)
+    
+    # Get property details
+    property_ids = [f["property_id"] for f in favorites]
+    properties = await db.properties.find({"id": {"$in": property_ids}}).to_list(len(property_ids))
+    
+    return {
+        "properties": [Property(**prop) for prop in properties],
+        "total": len(favorites)
+    }
+
+# ==================== SAVED SEARCH ENDPOINTS ====================
+
+@api_router.post("/saved-searches", response_model=SavedSearch)
+async def create_saved_search(
+    search_data: SavedSearchCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    search_dict = search_data.dict()
+    search_dict["user_id"] = current_user["sub"]
+    search_obj = SavedSearch(**search_dict)
+    await db.saved_searches.insert_one(search_obj.dict())
+    return search_obj
+
+@api_router.get("/saved-searches")
+async def get_saved_searches(
+    current_user: dict = Depends(get_current_user)
+):
+    searches = await db.saved_searches.find({"user_id": current_user["sub"]}).to_list(100)
+    return [SavedSearch(**search) for search in searches]
+
+# ==================== REVIEW ENDPOINTS ====================
+
+@api_router.post("/reviews", response_model=Review)
+async def create_review(
+    review_data: ReviewCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    review_dict = review_data.dict()
+    review_dict["user_id"] = current_user["sub"]
+    review_obj = Review(**review_dict)
+    await db.reviews.insert_one(review_obj.dict())
+    return review_obj
+
+@api_router.get("/reviews")
+async def get_reviews(
+    property_id: Optional[str] = None,
+    agent_id: Optional[str] = None,
+    agency_id: Optional[str] = None,
+    skip: int = 0,
+    limit: int = 20
+):
+    query = {}
+    if property_id:
+        query["property_id"] = property_id
+    if agent_id:
+        query["agent_id"] = agent_id
+    if agency_id:
+        query["agency_id"] = agency_id
+    
+    reviews = await db.reviews.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    return [Review(**review) for review in reviews]
+
+# ==================== BLOG ENDPOINTS ====================
+
+@api_router.get("/blog")
+async def get_blog_posts(skip: int = 0, limit: int = 10, published: bool = True):
+    query = {"published": published}
+    posts = await db.blog_posts.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    return [BlogPost(**post) for post in posts]
+
+@api_router.get("/blog/{slug}", response_model=BlogPost)
+async def get_blog_post(slug: str):
+    post = await db.blog_posts.find_one({"slug": slug})
+    if not post:
+        raise HTTPException(status_code=404, detail="Blog post not found")
+    
+    # Increment views
+    await db.blog_posts.update_one({"slug": slug}, {"$inc": {"views": 1}})
+    post["views"] += 1
+    
+    return BlogPost(**post)
+
+# ==================== DASHBOARD STATS ====================
+
+@api_router.get("/dashboard/stats")
+async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
+    user_id = current_user["sub"]
+    role = current_user["role"]
+    
+    if role == "admin":
+        total_properties = await db.properties.count_documents({})
+        total_users = await db.users.count_documents({})
+        total_agencies = await db.agencies.count_documents({})
+        total_leads = await db.leads.count_documents({})
+        
+        return {
+            "total_properties": total_properties,
+            "total_users": total_users,
+            "total_agencies": total_agencies,
+            "total_leads": total_leads
+        }
+    
+    elif role in ["agent", "agency"]:
+        total_properties = await db.properties.count_documents({"agent_id": user_id})
+        published = await db.properties.count_documents({"agent_id": user_id, "status": "published"})
+        pending = await db.properties.count_documents({"agent_id": user_id, "status": "pending"})
+        
+        # Get leads for user's properties
+        user_properties = await db.properties.find({"agent_id": user_id}).to_list(1000)
+        property_ids = [p["id"] for p in user_properties]
+        total_leads = await db.leads.count_documents({"property_id": {"$in": property_ids}})
+        
+        # Get reviews
+        total_reviews = await db.reviews.count_documents({"agent_id": user_id})
+        
+        return {
+            "total_properties": total_properties,
+            "published": published,
+            "pending": pending,
+            "total_leads": total_leads,
+            "total_reviews": total_reviews
+        }
+    
+    else:
+        # Regular user stats
+        total_favorites = await db.favorites.count_documents({"user_id": user_id})
+        total_searches = await db.saved_searches.count_documents({"user_id": user_id})
+        total_messages = await db.messages.count_documents({"receiver_id": user_id})
+        
+        return {
+            "total_favorites": total_favorites,
+            "total_searches": total_searches,
+            "total_messages": total_messages
+        }
+
+# ==================== CATEGORY STATS ====================
+
+@api_router.get("/categories/stats")
+async def get_category_stats():
+    pipeline = [
+        {"$match": {"status": "published"}},
+        {"$group": {
+            "_id": "$property_type",
+            "count": {"$sum": 1}
+        }}
+    ]
+    
+    results = await db.properties.aggregate(pipeline).to_list(100)
+    return results
+
+# Include router
+app.include_router(api_router)
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
