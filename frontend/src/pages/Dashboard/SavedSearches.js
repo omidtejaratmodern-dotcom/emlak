@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
 const SavedSearches = () => {
+  const navigate = useNavigate();
   const [searches, setSearches] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -20,9 +21,30 @@ const SavedSearches = () => {
       setSearches(response.data);
     } catch (error) {
       console.error('Failed to fetch saved searches:', error);
+      toast.error('خطا در دریافت جستجوها');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDelete = async (searchId) => {
+    if (!window.confirm('آیا از حذف این جستجو مطمئن هستید؟')) {
+      return;
+    }
+
+    try {
+      await deleteSavedSearch(searchId);
+      toast.success('جستجو با موفقیت حذف شد');
+      fetchSearches(); // Refresh list
+    } catch (error) {
+      console.error('Failed to delete search:', error);
+      toast.error('خطا در حذف جستجو');
+    }
+  };
+
+  const applySearch = (filters) => {
+    const params = new URLSearchParams(filters);
+    navigate(`/properties?${params.toString()}`);
   };
 
   return (
