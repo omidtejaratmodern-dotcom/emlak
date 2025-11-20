@@ -464,6 +464,106 @@ async def delete_saved_search(
     return {"message": "Saved search deleted successfully"}
 
 
+# ==================== SEARCH FIELD MANAGEMENT ENDPOINTS (ADMIN ONLY) ====================
+
+@api_router.get("/admin/search-fields")
+async def get_search_fields(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all search fields (sorted by order)"""
+    # Check if user is admin
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    fields = await db.search_fields.find().sort("order", 1).to_list(1000)
+    return [SearchField(**field) for field in fields]
+
+@api_router.post("/admin/search-fields", response_model=SearchField)
+async def create_search_field(
+    field_data: SearchFieldCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new search field"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Check if name_en already exists
+    existing = await db.search_fields.find_one({"name_en": field_data.name_en})
+    if existing:
+        raise HTTPException(status_code=400, detail="Field with this name already exists")
+    
+    field_dict = field_data.dict()
+    field_obj = SearchField(**field_dict)
+    await db.search_fields.insert_one(field_obj.dict())
+    return field_obj
+
+@api_router.put("/admin/search-fields/{field_id}", response_model=SearchField)
+async def update_search_field(
+    field_id: str,
+    field_data: SearchFieldCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update a search field"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    field = await db.search_fields.find_one({"id": field_id})
+    if not field:
+        raise HTTPException(status_code=404, detail="Field not found")
+    
+    # Check if name_en already exists (excluding current field)
+    existing = await db.search_fields.find_one({
+        "name_en": field_data.name_en,
+        "id": {"$ne": field_id}
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Field with this name already exists")
+    
+    field_dict = field_data.dict()
+    field_dict["id"] = field_id
+    field_dict["created_at"] = field["created_at"]
+    field_dict["updated_at"] = datetime.utcnow()
+    
+    field_obj = SearchField(**field_dict)
+    await db.search_fields.update_one({"id": field_id}, {"$set": field_obj.dict()})
+    return field_obj
+
+@api_router.delete("/admin/search-fields/{field_id}")
+async def delete_search_field(
+    field_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete a search field"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    field = await db.search_fields.find_one({"id": field_id})
+    if not field:
+        raise HTTPException(status_code=404, detail="Field not found")
+    
+    await db.search_fields.delete_one({"id": field_id})
+    return {"message": "Field deleted successfully"}
+
+@api_router.post("/admin/search-fields/reorder")
+async def reorder_search_fields(
+    field_ids: List[str],
+    current_user: dict = Depends(get_current_user)
+):
+    """Reorder search fields"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Update order for each field
+    for index, field_id in enumerate(field_ids):
+        await db.search_fields.update_one(
+            {"id": field_id},
+            {"$set": {"order": index}}
+        )
+    
+    return {"message": "Fields reordered successfully"}
+
+
+
 # ==================== REVIEW ENDPOINTS ====================
 
 @api_router.post("/reviews", response_model=Review)
