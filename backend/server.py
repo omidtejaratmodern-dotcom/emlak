@@ -102,6 +102,7 @@ async def get_me(current_user: dict = Depends(get_current_user)):
 
 @api_router.get("/properties")
 async def get_properties(
+    request: Request,
     skip: int = 0,
     limit: int = 20,
     listing_type: Optional[str] = None,
@@ -114,9 +115,7 @@ async def get_properties(
     city: Optional[str] = None,
     featured: Optional[bool] = None,
     search: Optional[str] = None,
-    status: str = "published",
-    # Add support for dynamic extra fields
-    **kwargs
+    status: str = "published"
 ):
     query = {"status": status}
     
@@ -142,15 +141,26 @@ async def get_properties(
             {"address": {"$regex": search, "$options": "i"}}
         ]
     
-    # Handle dynamic extra fields
-    # Any other query param will be searched in extra_fields
-    known_params = ['skip', 'limit', 'listing_type', 'property_type', 'min_price', 'max_price', 
-                    'price_range_min', 'price_range_max', 'bedrooms', 'city', 'featured', 'search', 'status']
+    # Handle dynamic extra fields from query params
+    known_params = {'skip', 'limit', 'listing_type', 'property_type', 'min_price', 'max_price', 
+                    'price_range_min', 'price_range_max', 'bedrooms', 'city', 'featured', 'search', 'status'}
     
-    for key, value in kwargs.items():
+    query_params = dict(request.query_params)
+    for key, value in query_params.items():
         if key not in known_params and value:
-            # Search in extra_fields
-            query[f"extra_fields.{key}"] = value
+            # Check if it's a range field (ends with _min or _max)
+            if key.endswith('_min'):
+                field_name = key[:-4]  # Remove '_min'
+                query[f"extra_fields.{field_name}"] = {"$gte": float(value) if value.replace('.', '').isdigit() else value}
+            elif key.endswith('_max'):
+                field_name = key[:-4]  # Remove '_max'
+                query.setdefault(f"extra_fields.{field_name}", {})["$lte"] = float(value) if value.replace('.', '').isdigit() else value
+            else:
+                # For boolean-like values
+                if value.lower() in ['true', 'false']:
+                    query[f"extra_fields.{key}"] = value.lower() == 'true'
+                else:
+                    query[f"extra_fields.{key}"] = value
     
     properties = await db.properties.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
     total = await db.properties.count_documents(query)
