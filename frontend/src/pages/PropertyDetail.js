@@ -1,0 +1,234 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import Header from '../components/Layout/Header';
+import Footer from '../components/Layout/Footer';
+import { getProperty } from '../lib/api';
+import { Bed, Bath, Car, Maximize, Heart, Share2, MapPin, Phone, Mail } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Textarea } from '../components/ui/textarea';
+import { Label } from '../components/ui/label';
+
+const PropertyDetail = () => {
+  const { id } = useParams();
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState(0);
+
+  useEffect(() => {
+    fetchProperty();
+  }, [id]);
+
+  const fetchProperty = async () => {
+    try {
+      const response = await getProperty(id);
+      setProperty(response.data);
+    } catch (error) {
+      console.error('Failed to fetch property:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div>
+        <Header />
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="w-12 h-12 border-4 border-[#FF6B6B] border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!property) {
+    return (
+      <div>
+        <Header />
+        <div className="container mx-auto px-4 py-20 text-center">
+          <h1 className="text-2xl font-bold mb-4">ملک یافت نشد</h1>
+          <Link to="/properties" className="text-[#FF6B6B] hover:underline">بازگشت به لیست املاک</Link>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      <Header />
+
+      <div className="container mx-auto px-4 py-8">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-2 text-sm text-slate-600 mb-6">
+          <Link to="/" className="hover:text-[#FF6B6B]">خانه</Link>
+          <span>/</span>
+          <Link to="/properties" className="hover:text-[#FF6B6B]">املاک</Link>
+          <span>/</span>
+          <span className="text-slate-900">{property.title}</span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Content */}
+          <div className="lg:col-span-2">
+            {/* Image Gallery */}
+            <div className="mb-6">
+              <div className="relative mb-4 rounded-lg overflow-hidden">
+                <img
+                  src={property.images[selectedImage] || 'https://via.placeholder.com/800x600'}
+                  alt={property.title}
+                  className="w-full h-[500px] object-cover"
+                />
+                <div className="absolute top-4 right-4 flex gap-2">
+                  <button className="bg-white p-3 rounded-full hover:bg-[#FF6B6B] hover:text-white transition-colors">
+                    <Heart className="w-5 h-5" />
+                  </button>
+                  <button className="bg-white p-3 rounded-full hover:bg-[#FF6B6B] hover:text-white transition-colors">
+                    <Share2 className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Thumbnail Gallery */}
+              <div className="grid grid-cols-4 gap-4">
+                {property.images.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImage(index)}
+                    className={`rounded-lg overflow-hidden border-2 ${
+                      selectedImage === index ? 'border-[#FF6B6B]' : 'border-transparent'
+                    }`}
+                  >
+                    <img src={img} alt={`${property.title} ${index + 1}`} className="w-full h-24 object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Details */}
+            <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <h1 className="text-3xl font-bold mb-2">{property.title}</h1>
+                  <p className="text-slate-600 flex items-center gap-1">
+                    <MapPin className="w-4 h-4" />
+                    {property.address}, {property.city}
+                  </p>
+                </div>
+                <div className="text-3xl font-bold text-[#FF6B6B]">
+                  {property.price.toLocaleString('fa-IR')} تومان
+                </div>
+              </div>
+
+              {/* Specs */}
+              <div className="grid grid-cols-4 gap-4 py-6 border-y">
+                <div className="text-center">
+                  <Bed className="w-6 h-6 mx-auto mb-2 text-[#FF6B6B]" />
+                  <div className="font-semibold">{property.bedrooms}</div>
+                  <div className="text-sm text-slate-600">اتاق خواب</div>
+                </div>
+                <div className="text-center">
+                  <Bath className="w-6 h-6 mx-auto mb-2 text-[#FF6B6B]" />
+                  <div className="font-semibold">{property.bathrooms}</div>
+                  <div className="text-sm text-slate-600">حمام</div>
+                </div>
+                <div className="text-center">
+                  <Car className="w-6 h-6 mx-auto mb-2 text-[#FF6B6B]" />
+                  <div className="font-semibold">{property.parking}</div>
+                  <div className="text-sm text-slate-600">پارکینگ</div>
+                </div>
+                <div className="text-center">
+                  <Maximize className="w-6 h-6 mx-auto mb-2 text-[#FF6B6B]" />
+                  <div className="font-semibold">{property.area}</div>
+                  <div className="text-sm text-slate-600">متر مربع</div>
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="mt-6">
+                <h2 className="text-xl font-bold mb-3">توضیحات</h2>
+                <p className="text-slate-700 leading-relaxed">{property.description}</p>
+              </div>
+
+              {/* Amenities */}
+              {property.amenities && property.amenities.length > 0 && (
+                <div className="mt-6">
+                  <h2 className="text-xl font-bold mb-3">امکانات</h2>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {property.amenities.map((amenity, index) => (
+                      <div key={index} className="flex items-center gap-2 text-slate-700">
+                        <div className="w-2 h-2 bg-[#FF6B6B] rounded-full"></div>
+                        {amenity}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="lg:col-span-1">
+            {/* Contact Form */}
+            <div className="bg-white rounded-lg shadow-md p-6 sticky top-24">
+              <h3 className="text-xl font-bold mb-4">درخواست بازدید</h3>
+              <form className="space-y-4">
+                <div>
+                  <Label htmlFor="name">نام و نام خانوادگی</Label>
+                  <Input id="name" placeholder="نام خود را وارد کنید" className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="email">ایمیل</Label>
+                  <Input id="email" type="email" placeholder="ایمیل خود را وارد کنید" className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="phone">تلفن</Label>
+                  <Input id="phone" type="tel" placeholder="شماره تلفن خود را وارد کنید" className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="message">پیام</Label>
+                  <Textarea
+                    id="message"
+                    placeholder="پیام خود را بنویسید..."
+                    rows={4}
+                    className="mt-1"
+                  />
+                </div>
+                <Button className="w-full bg-[#FF6B6B] hover:bg-[#ff5252]">
+                  ارسال درخواست
+                </Button>
+              </form>
+
+              {/* Agent Info */}
+              <div className="mt-6 pt-6 border-t">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 bg-slate-200 rounded-full flex items-center justify-center">
+                    <span className="text-lg font-bold">A</span>
+                  </div>
+                  <div>
+                    <div className="font-semibold">علی توفان</div>
+                    <div className="text-sm text-slate-600">مشاور املاک</div>
+                  </div>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <a href="tel:09196479967" className="flex items-center gap-2 text-slate-700 hover:text-[#FF6B6B]">
+                    <Phone className="w-4 h-4" />
+                    09196479967
+                  </a>
+                  <a href="mailto:agent@homez.com" className="flex items-center gap-2 text-slate-700 hover:text-[#FF6B6B]">
+                    <Mail className="w-4 h-4" />
+                    agent@homez.com
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default PropertyDetail;
