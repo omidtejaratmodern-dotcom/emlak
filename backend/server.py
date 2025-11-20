@@ -108,22 +108,27 @@ async def get_properties(
     property_type: Optional[str] = None,
     min_price: Optional[float] = None,
     max_price: Optional[float] = None,
+    price_range_min: Optional[float] = None,
+    price_range_max: Optional[float] = None,
     bedrooms: Optional[int] = None,
     city: Optional[str] = None,
     featured: Optional[bool] = None,
     search: Optional[str] = None,
-    status: str = "published"
+    status: str = "published",
+    # Add support for dynamic extra fields
+    **kwargs
 ):
     query = {"status": status}
     
+    # Standard fields
     if listing_type:
         query["listing_type"] = listing_type
     if property_type:
         query["property_type"] = property_type
-    if min_price:
-        query["price"] = {"$gte": min_price}
-    if max_price:
-        query.setdefault("price", {})["$lte"] = max_price
+    if min_price or price_range_min:
+        query["price"] = {"$gte": min_price or price_range_min}
+    if max_price or price_range_max:
+        query.setdefault("price", {})["$lte"] = max_price or price_range_max
     if bedrooms:
         query["bedrooms"] = bedrooms
     if city:
@@ -136,6 +141,16 @@ async def get_properties(
             {"description": {"$regex": search, "$options": "i"}},
             {"address": {"$regex": search, "$options": "i"}}
         ]
+    
+    # Handle dynamic extra fields
+    # Any other query param will be searched in extra_fields
+    known_params = ['skip', 'limit', 'listing_type', 'property_type', 'min_price', 'max_price', 
+                    'price_range_min', 'price_range_max', 'bedrooms', 'city', 'featured', 'search', 'status']
+    
+    for key, value in kwargs.items():
+        if key not in known_params and value:
+            # Search in extra_fields
+            query[f"extra_fields.{key}"] = value
     
     properties = await db.properties.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
     total = await db.properties.count_documents(query)
