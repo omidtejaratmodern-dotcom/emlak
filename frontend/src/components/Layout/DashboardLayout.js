@@ -13,7 +13,8 @@ import {
   LogOut,
   Settings,
   Star,
-  Sliders
+  Sliders,
+  BookmarkCheck
 } from 'lucide-react';
 
 const DashboardLayout = ({ children }) => {
