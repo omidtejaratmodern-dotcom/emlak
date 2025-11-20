@@ -77,6 +77,7 @@ class Property(PropertyBase):
     agent_id: str
     agency_id: Optional[str] = None
     images: List[str] = []
+    images_360: List[str] = []  # تصاویر 360 درجه
     views: int = 0
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
