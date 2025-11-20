@@ -208,6 +208,113 @@ async def create_property(
     property_obj = Property(**property_dict)
     await db.properties.insert_one(property_obj.dict())
     
+
+
+# ==================== PROPERTY IMAGE UPLOAD ENDPOINTS ====================
+
+@api_router.post("/properties/upload-images")
+async def upload_property_images(
+    files: List[UploadFile] = File(...),
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Upload multiple images for a property
+    Returns list of uploaded file URLs
+    """
+    if not files:
+        raise HTTPException(status_code=400, detail="No files provided")
+    
+    # Validate file types
+    allowed_types = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
+    uploaded_urls = []
+    
+    for file in files:
+        # Check file type
+        if file.content_type not in allowed_types:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid file type: {file.content_type}. Allowed: jpeg, jpg, png, webp"
+            )
+        
+        # Check file size (max 10MB)
+        file_content = await file.read()
+        if len(file_content) > 10 * 1024 * 1024:  # 10MB
+            raise HTTPException(status_code=400, detail=f"File {file.filename} too large (max 10MB)")
+        
+        # Reset file pointer
+        await file.seek(0)
+        
+        # Save file
+        file_path = save_uploaded_file(file, "properties")
+        uploaded_urls.append(f"/uploads/properties/{file_path}")
+    
+    return {
+        "success": True,
+        "uploaded_count": len(uploaded_urls),
+        "urls": uploaded_urls
+    }
+
+@api_router.post("/properties/upload-360-images")
+async def upload_360_images(
+    files: List[UploadFile] = File(...),
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Upload 360-degree panorama images for a property
+    Returns list of uploaded file URLs
+    """
+    if not files:
+        raise HTTPException(status_code=400, detail="No files provided")
+    
+    allowed_types = ["image/jpeg", "image/jpg", "image/png"]
+    uploaded_urls = []
+    
+    for file in files:
+        if file.content_type not in allowed_types:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid file type for 360 image: {file.content_type}"
+            )
+        
+        # Check file size (max 15MB for 360 images)
+        file_content = await file.read()
+        if len(file_content) > 15 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail=f"File {file.filename} too large (max 15MB)")
+        
+        await file.seek(0)
+        
+        # Save to separate folder for 360 images
+        file_path = save_uploaded_file(file, "properties/360")
+        uploaded_urls.append(f"/uploads/properties/360/{file_path}")
+    
+    return {
+        "success": True,
+        "uploaded_count": len(uploaded_urls),
+        "urls": uploaded_urls
+    }
+
+@api_router.delete("/properties/delete-image")
+async def delete_property_image(
+    image_url: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete an uploaded property image"""
+    try:
+        # Extract file path from URL
+        if image_url.startswith("/uploads/"):
+            file_path = ROOT_DIR / image_url.replace("/uploads/", "uploads/")
+            
+            if file_path.exists():
+                file_path.unlink()
+                return {"success": True, "message": "Image deleted successfully"}
+            else:
+                raise HTTPException(status_code=404, detail="Image not found")
+        else:
+            raise HTTPException(status_code=400, detail="Invalid image URL")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to delete image: {str(e)}")
+
+
     # Update agency property count
     if property_obj.agency_id:
         await db.agencies.update_one(
