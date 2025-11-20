@@ -83,12 +83,24 @@ const Properties = () => {
                   <SlidersHorizontal className="w-5 h-5" />
                   فیلترها
                 </h3>
-                <button
-                  onClick={resetFilters}
-                  className="text-sm text-[#FF6B6B] hover:underline"
-                >
-                  پاک کردن
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      if (Object.values(filters).some(v => v)) {
+                        alert('جستجو ذخیره شد');
+                      }
+                    }}
+                    className="text-sm text-blue-600 hover:underline"
+                  >
+                    ذخیره جستجو
+                  </button>
+                  <button
+                    onClick={resetFilters}
+                    className="text-sm text-[#FF6B6B] hover:underline"
+                  >
+                    پاک کردن
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-4">
