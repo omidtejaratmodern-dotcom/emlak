@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { createProperty } from '../../lib/api';
 import { toast } from '../../hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
+import DynamicFields from '../../components/DynamicFields';
 
 const AddProperty = () => {
   const navigate = useNavigate();
