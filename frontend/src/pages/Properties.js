@@ -133,11 +133,7 @@ const Properties = () => {
                 </h3>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => {
-                      if (Object.values(filters).some(v => v)) {
-                        alert('جستجو ذخیره شد');
-                      }
-                    }}
+                    onClick={handleSaveSearch}
                     className="text-sm text-blue-600 hover:underline"
                   >
                     ذخیره جستجو
