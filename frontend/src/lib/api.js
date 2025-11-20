@@ -48,6 +48,7 @@ export const removeFavorite = (propertyId) => api.delete(`/favorites/${propertyI
 // Saved Searches
 export const getSavedSearches = () => api.get('/saved-searches');
 export const createSavedSearch = (data) => api.post('/saved-searches', data);
+export const deleteSavedSearch = (searchId) => api.delete(`/saved-searches/${searchId}`);
 
 // Reviews
 export const getReviews = (params) => api.get('/reviews', { params });
