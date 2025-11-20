@@ -195,9 +195,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Delete Saved Search Endpoint"
     - "Save Search Button in Properties Page"
     - "Delete and Apply Search in SavedSearches Page"
+    - "API Functions for Saved Search"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
