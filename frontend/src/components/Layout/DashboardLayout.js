@@ -12,7 +12,8 @@ import {
   Plus,
   LogOut,
   Settings,
-  Star
+  Star,
+  Sliders
 } from 'lucide-react';
 
 const DashboardLayout = ({ children }) => {
