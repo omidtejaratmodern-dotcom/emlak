@@ -200,6 +200,18 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "تابع deleteSavedSearch به api.js اضافه شد."
+  
+  - task: "Admin Panel - Search Fields Management Page"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Dashboard/Admin/SearchFields.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "صفحه کامل مدیریت فیلدهای جستجو با drag & drop، فرم اضافه/ویرایش، و حذف فیلد. منوی Admin به DashboardLayout اضافه شد."
 
 metadata:
   created_by: "main_agent"
