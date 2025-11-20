@@ -142,90 +142,12 @@ const Properties = () => {
               </div>
 
               <div className="space-y-4">
-                {/* Search */}
-                <div>
-                  <label className="block text-sm font-semibold mb-2">جستجو</label>
-                  <Input
-                    placeholder="جستجو..."
-                    value={filters.search}
-                    onChange={(e) => handleFilterChange('search', e.target.value)}
-                  />
-                </div>
-
-                {/* Listing Type */}
-                <div>
-                  <label className="block text-sm font-semibold mb-2">نوع آگهی</label>
-                  <Select value={filters.listing_type} onValueChange={(val) => handleFilterChange('listing_type', val)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="انتخاب کنید" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="sale">فروش</SelectItem>
-                      <SelectItem value="rent">اجاره</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Property Type */}
-                <div>
-                  <label className="block text-sm font-semibold mb-2">نوع ملک</label>
-                  <Select value={filters.property_type} onValueChange={(val) => handleFilterChange('property_type', val)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="انتخاب کنید" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="apartment">آپارتمان</SelectItem>
-                      <SelectItem value="villa">ویلا</SelectItem>
-                      <SelectItem value="house">خانه</SelectItem>
-                      <SelectItem value="office">دفتر</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* City */}
-                <div>
-                  <label className="block text-sm font-semibold mb-2">شهر</label>
-                  <Input
-                    placeholder="نام شهر..."
-                    value={filters.city}
-                    onChange={(e) => handleFilterChange('city', e.target.value)}
-                  />
-                </div>
-
-                {/* Bedrooms */}
-                <div>
-                  <label className="block text-sm font-semibold mb-2">تعداد اتاق</label>
-                  <Select value={filters.bedrooms} onValueChange={(val) => handleFilterChange('bedrooms', val)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="انتخاب کنید" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1</SelectItem>
-                      <SelectItem value="2">2</SelectItem>
-                      <SelectItem value="3">3</SelectItem>
-                      <SelectItem value="4">4+</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Price Range */}
-                <div>
-                  <label className="block text-sm font-semibold mb-2">محدوده قیمت</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Input
-                      type="number"
-                      placeholder="حداقل"
-                      value={filters.min_price}
-                      onChange={(e) => handleFilterChange('min_price', e.target.value)}
-                    />
-                    <Input
-                      type="number"
-                      placeholder="حداکثر"
-                      value={filters.max_price}
-                      onChange={(e) => handleFilterChange('max_price', e.target.value)}
-                    />
-                  </div>
-                </div>
+                {/* Dynamic Filters */}
+                <DynamicFields
+                  values={filters}
+                  onChange={handleFilterChange}
+                  mode="search"
+                />
 
                 <Button onClick={applyFilters} className="w-full bg-[#FF6B6B] hover:bg-[#ff5252]">
                   <Search className="w-4 h-4 ml-2" />
