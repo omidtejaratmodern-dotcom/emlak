@@ -9,6 +9,7 @@ import { createProperty } from '../../lib/api';
 import { toast } from '../../hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import DynamicFields from '../../components/DynamicFields';
+import ImageUploader from '../../components/ImageUploader';
 
 const AddProperty = () => {
   const navigate = useNavigate();
