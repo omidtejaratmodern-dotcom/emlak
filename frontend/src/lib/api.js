@@ -73,6 +73,11 @@ export const getAllSavedSearches = (params) => api.get('/admin/saved-searches', 
 export const updateSavedSearchAdmin = (id, data) => api.put(`/admin/saved-searches/${id}`, data);
 export const deleteSavedSearchAdmin = (id) => api.delete(`/admin/saved-searches/${id}`);
 
+// Admin - SMS Settings Management
+export const getSMSSettings = () => api.get('/admin/sms-settings');
+export const updateSMSSettings = (data) => api.post('/admin/sms-settings', data);
+export const testSMSSettings = () => api.post('/admin/sms-settings/test');
+
 // Public - Get active search fields for rendering
 export const getActiveSearchFields = async () => {
   const response = await api.get('/search-fields');
