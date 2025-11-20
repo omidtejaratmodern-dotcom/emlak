@@ -57,6 +57,16 @@ const AddProperty = () => {
     }));
   };
 
+  const handleDynamicFieldChange = (fieldName, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      extra_fields: {
+        ...prev.extra_fields,
+        [fieldName]: value,
+      },
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
