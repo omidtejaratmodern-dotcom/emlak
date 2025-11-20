@@ -74,22 +74,26 @@ const DashboardLayout = ({ children }) => {
           <div className="w-64 flex-shrink-0">
             <div className="bg-white rounded-lg shadow-sm p-4 sticky top-24">
               <nav className="space-y-1">
-                {filteredMenuItems.map((item) => {
+                {filteredMenuItems.map((item, index) => {
                   const Icon = item.icon;
                   const isActive = location.pathname === item.path;
                   return (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                        isActive
-                          ? 'bg-[#FF6B6B] text-white'
-                          : 'text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
-                    </Link>
+                    <React.Fragment key={item.path}>
+                      {item.isDivider && index > 0 && (
+                        <div className="border-t border-gray-200 my-2"></div>
+                      )}
+                      <Link
+                        to={item.path}
+                        className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                          isActive
+                            ? 'bg-[#FF6B6B] text-white'
+                            : 'text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        <Icon className="w-5 h-5" />
+                        <span>{item.label}</span>
+                      </Link>
+                    </React.Fragment>
                   );
                 })}
                 <button
