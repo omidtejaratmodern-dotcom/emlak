@@ -66,6 +66,7 @@ class PropertyBase(BaseModel):
     video_url: Optional[str] = None
     status: str = "pending"  # pending, published, sold, rented
     featured: bool = False
+    extra_fields: dict = {}  # برای ذخیره فیلدهای داینامیک
 
 class PropertyCreate(PropertyBase):
     pass
