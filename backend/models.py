@@ -203,6 +203,28 @@ class SearchField(SearchFieldBase):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 
+
+# SMS Settings Models (for KaveNegar configuration)
+class SMSSettingsBase(BaseModel):
+    kavenegar_api_key: Optional[str] = None
+    kavenegar_sender_line: Optional[str] = None
+    sms_enabled: bool = False
+    test_phone_number: Optional[str] = None  # برای تست
+
+class SMSSettingsCreate(SMSSettingsBase):
+    pass
+
+class SMSSettingsUpdate(SMSSettingsBase):
+    pass
+
+class SMSSettings(SMSSettingsBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    last_test_at: Optional[datetime] = None
+    last_test_status: Optional[str] = None  # success, failed
+
+
 # Auth Response Models
 class Token(BaseModel):
     access_token: str
