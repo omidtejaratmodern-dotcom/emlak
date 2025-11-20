@@ -1,0 +1,57 @@
+import axios from 'axios';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const api = axios.create({
+  baseURL: API,
+});
+
+// Add token to requests
+const token = localStorage.getItem('token');
+if (token) {
+  api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+}
+
+export default api;
+
+// Properties
+export const getProperties = (params) => api.get('/properties', { params });
+export const getProperty = (id) => api.get(`/properties/${id}`);
+export const createProperty = (data) => api.post('/properties', data);
+export const updateProperty = (id, data) => api.put(`/properties/${id}`, data);
+export const deleteProperty = (id) => api.delete(`/properties/${id}`);
+
+// Agencies
+export const getAgencies = (params) => api.get('/agencies', { params });
+export const getAgency = (id) => api.get(`/agencies/${id}`);
+
+// Agents
+export const getAgents = (params) => api.get('/agents', { params });
+
+// Leads
+export const createLead = (data) => api.post('/leads', data);
+export const getLeads = (params) => api.get('/leads', { params });
+
+// Messages
+export const getMessages = (params) => api.get('/messages', { params });
+export const createMessage = (data) => api.post('/messages', data);
+export const markMessageRead = (id) => api.put(`/messages/${id}/read`);
+
+// Favorites
+export const getFavorites = (params) => api.get('/favorites', { params });
+export const addFavorite = (propertyId) => api.post('/favorites', null, { params: { property_id: propertyId } });
+export const removeFavorite = (propertyId) => api.delete(`/favorites/${propertyId}`);
+
+// Saved Searches
+export const getSavedSearches = () => api.get('/saved-searches');
+export const createSavedSearch = (data) => api.post('/saved-searches', data);
+
+// Reviews
+export const getReviews = (params) => api.get('/reviews', { params });
+export const createReview = (data) => api.post('/reviews', data);
+
+// Dashboard
+export const getDashboardStats = () => api.get('/dashboard/stats');
+
+// Categories
+export const getCategoryStats = () => api.get('/categories/stats');
