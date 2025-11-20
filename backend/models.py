@@ -1,0 +1,191 @@
+from pydantic import BaseModel, Field, EmailStr
+from typing import Optional, List
+from datetime import datetime
+import uuid
+
+# User Models
+class UserBase(BaseModel):
+    username: str
+    email: EmailStr
+    full_name: Optional[str] = None
+    phone: Optional[str] = None
+    role: str = "user"  # user, agent, agency, admin
+    language: str = "fa"  # fa, en, de
+
+class UserCreate(UserBase):
+    password: str
+
+class User(UserBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    agency_id: Optional[str] = None
+    avatar: Optional[str] = None
+    is_active: bool = True
+
+# Agency Models
+class AgencyBase(BaseModel):
+    name: str
+    description: Optional[str] = None
+    logo: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[EmailStr] = None
+    address: Optional[str] = None
+    website: Optional[str] = None
+
+class AgencyCreate(AgencyBase):
+    pass
+
+class Agency(AgencyBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    owner_id: str
+    total_properties: int = 0
+    total_agents: int = 0
+
+# Property Models
+class PropertyBase(BaseModel):
+    title: str
+    description: str
+    property_type: str  # apartment, villa, house, office, etc.
+    listing_type: str  # sale, rent
+    price: float
+    currency: str = "تومان"
+    area: float  # square meters
+    bedrooms: int
+    bathrooms: int
+    parking: int = 0
+    floor: Optional[int] = None
+    year_built: Optional[int] = None
+    address: str
+    city: str
+    state: Optional[str] = None
+    country: str = "ایران"
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    amenities: List[str] = []
+    video_url: Optional[str] = None
+    status: str = "pending"  # pending, published, sold, rented
+    featured: bool = False
+
+class PropertyCreate(PropertyBase):
+    pass
+
+class Property(PropertyBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    slug: str
+    agent_id: str
+    agency_id: Optional[str] = None
+    images: List[str] = []
+    views: int = 0
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Property Image Model
+class PropertyImage(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    property_id: str
+    url: str
+    is_primary: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Lead/Contact Models
+class LeadBase(BaseModel):
+    property_id: str
+    name: str
+    email: EmailStr
+    phone: str
+    message: str
+    lead_type: str = "inquiry"  # inquiry, viewing_request, offer
+
+class LeadCreate(LeadBase):
+    pass
+
+class Lead(LeadBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: Optional[str] = None
+    status: str = "new"  # new, contacted, closed
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Message Models
+class MessageBase(BaseModel):
+    receiver_id: str
+    subject: Optional[str] = None
+    content: str
+
+class MessageCreate(MessageBase):
+    pass
+
+class Message(MessageBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    sender_id: str
+    is_read: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Favorite Models
+class Favorite(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    property_id: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Saved Search Models
+class SavedSearchBase(BaseModel):
+    name: str
+    filters: dict
+    notify: bool = True
+
+class SavedSearchCreate(SavedSearchBase):
+    pass
+
+class SavedSearch(SavedSearchBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Review Models
+class ReviewBase(BaseModel):
+    rating: int  # 1-5
+    comment: str
+
+class ReviewCreate(ReviewBase):
+    property_id: Optional[str] = None
+    agent_id: Optional[str] = None
+    agency_id: Optional[str] = None
+
+class Review(ReviewBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    property_id: Optional[str] = None
+    agent_id: Optional[str] = None
+    agency_id: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Blog Models
+class BlogPostBase(BaseModel):
+    title: str
+    content: str
+    excerpt: Optional[str] = None
+    featured_image: Optional[str] = None
+    tags: List[str] = []
+    published: bool = False
+
+class BlogPostCreate(BlogPostBase):
+    pass
+
+class BlogPost(BlogPostBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    slug: str
+    author_id: str
+    views: int = 0
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Auth Response Models
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: User
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
