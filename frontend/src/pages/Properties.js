@@ -13,10 +13,13 @@ import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 
 const Properties = () => {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [searchName, setSearchName] = useState('');
   
   const [filters, setFilters] = useState({
     listing_type: searchParams.get('listing_type') || '',
