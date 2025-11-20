@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Backend API Test Suite for Saved Search Endpoints
+Backend API Test Suite for Admin Search Fields Management Endpoints
 Tests the following endpoints:
-- POST /api/saved-searches (Create saved search)
-- GET /api/saved-searches (Get saved searches list)
-- DELETE /api/saved-searches/{search_id} (Delete saved search)
+- GET /api/admin/search-fields (Get all search fields)
+- POST /api/admin/search-fields (Create new search field)
+- PUT /api/admin/search-fields/{field_id} (Update search field)
+- DELETE /api/admin/search-fields/{field_id} (Delete search field)
+- POST /api/admin/search-fields/reorder (Reorder search fields)
 """
 
 import requests
