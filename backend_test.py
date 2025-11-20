@@ -21,10 +21,10 @@ class AdminSearchFieldsTester:
     def __init__(self):
         self.backend_url = BACKEND_URL
         self.session = requests.Session()
-        self.user1_token = None
-        self.user2_token = None
-        self.user1_id = None
-        self.user2_id = None
+        self.admin_token = None
+        self.admin_id = None
+        self.regular_user_token = None
+        self.regular_user_id = None
         self.test_results = []
         
     def log_result(self, test_name, success, message, details=None):
