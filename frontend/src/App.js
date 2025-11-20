@@ -84,6 +84,7 @@ function AppContent() {
                 <Route path="profile" element={<Profile />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="admin/search-fields" element={<SearchFields />} />
+                <Route path="admin/saved-searches" element={<AllSavedSearches />} />
               </Routes>
             </ProtectedRoute>
           }
