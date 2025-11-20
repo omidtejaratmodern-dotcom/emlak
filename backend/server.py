@@ -489,6 +489,82 @@ async def delete_saved_search(
     return {"message": "Saved search deleted successfully"}
 
 
+# ==================== ADMIN SAVED SEARCHES MANAGEMENT ====================
+
+@api_router.get("/admin/saved-searches")
+async def get_all_saved_searches(
+    current_user: dict = Depends(get_current_user),
+    skip: int = 0,
+    limit: int = 100
+):
+    """Get all saved searches from all users (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get all saved searches with user info
+    searches = await db.saved_searches.find().skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    total = await db.saved_searches.count_documents({})
+    
+    # Enrich with user information
+    enriched_searches = []
+    for search in searches:
+        user = await db.users.find_one({"id": search["user_id"]}, {"username": 1, "email": 1})
+        search_obj = SavedSearch(**search)
+        enriched_search = search_obj.dict()
+        enriched_search["user_info"] = {
+            "username": user.get("username", "Unknown") if user else "Unknown",
+            "email": user.get("email", "") if user else ""
+        }
+        enriched_searches.append(enriched_search)
+    
+    return {
+        "searches": enriched_searches,
+        "total": total,
+        "skip": skip,
+        "limit": limit
+    }
+
+@api_router.put("/admin/saved-searches/{search_id}")
+async def update_saved_search_admin(
+    search_id: str,
+    search_data: SavedSearchCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update any user's saved search (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    search = await db.saved_searches.find_one({"id": search_id})
+    if not search:
+        raise HTTPException(status_code=404, detail="Saved search not found")
+    
+    search_dict = search_data.dict()
+    search_dict["id"] = search_id
+    search_dict["user_id"] = search["user_id"]
+    search_dict["created_at"] = search["created_at"]
+    
+    search_obj = SavedSearch(**search_dict)
+    await db.saved_searches.update_one({"id": search_id}, {"$set": search_obj.dict()})
+    return search_obj
+
+@api_router.delete("/admin/saved-searches/{search_id}")
+async def delete_saved_search_admin(
+    search_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete any user's saved search (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    search = await db.saved_searches.find_one({"id": search_id})
+    if not search:
+        raise HTTPException(status_code=404, detail="Saved search not found")
+    
+    await db.saved_searches.delete_one({"id": search_id})
+    return {"message": "Saved search deleted successfully"}
+
+
+
 # ==================== PUBLIC SEARCH FIELDS ENDPOINT ====================
 
 @api_router.get("/search-fields")
