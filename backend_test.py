@@ -72,84 +72,163 @@ class AdminSearchFieldsTester:
             self.log_result(f"{role.title()} User Registration", False, f"Registration error: {str(e)}")
             return None, None
     
-    def create_saved_search(self, token, search_name, filters):
-        """Create a saved search"""
-        try:
-            headers = {"Authorization": f"Bearer {token}"}
-            search_data = {
-                "name": search_name,
-                "filters": filters,
-                "notify": True
-            }
-            
-            response = self.session.post(
-                f"{self.backend_url}/saved-searches",
-                json=search_data,
-                headers=headers
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                search_id = data.get("id")
-                self.log_result("Create Saved Search", True, f"Saved search created with ID: {search_id}")
-                return search_id, data
-            else:
-                self.log_result("Create Saved Search", False, f"Failed to create saved search: {response.status_code}", response.text)
-                return None, None
-                
-        except Exception as e:
-            self.log_result("Create Saved Search", False, f"Create saved search error: {str(e)}")
-            return None, None
-    
-    def get_saved_searches(self, token):
-        """Get list of saved searches"""
+    def get_search_fields(self, token):
+        """Get all search fields"""
         try:
             headers = {"Authorization": f"Bearer {token}"}
             
             response = self.session.get(
-                f"{self.backend_url}/saved-searches",
+                f"{self.backend_url}/admin/search-fields",
                 headers=headers
             )
             
             if response.status_code == 200:
                 data = response.json()
                 count = len(data) if isinstance(data, list) else 0
-                self.log_result("Get Saved Searches", True, f"Retrieved {count} saved searches")
+                self.log_result("Get Search Fields", True, f"Retrieved {count} search fields")
                 return data
             else:
-                self.log_result("Get Saved Searches", False, f"Failed to get saved searches: {response.status_code}", response.text)
+                self.log_result("Get Search Fields", False, f"Failed to get search fields: {response.status_code}", response.text)
                 return None
                 
         except Exception as e:
-            self.log_result("Get Saved Searches", False, f"Get saved searches error: {str(e)}")
+            self.log_result("Get Search Fields", False, f"Get search fields error: {str(e)}")
             return None
     
-    def delete_saved_search(self, token, search_id):
-        """Delete a saved search"""
+    def create_search_field(self, token, field_data):
+        """Create a new search field"""
         try:
             headers = {"Authorization": f"Bearer {token}"}
             
-            response = self.session.delete(
-                f"{self.backend_url}/saved-searches/{search_id}",
+            response = self.session.post(
+                f"{self.backend_url}/admin/search-fields",
+                json=field_data,
                 headers=headers
             )
             
             if response.status_code == 200:
-                self.log_result("Delete Saved Search", True, f"Saved search {search_id} deleted successfully")
+                data = response.json()
+                field_id = data.get("id")
+                self.log_result("Create Search Field", True, f"Search field created with ID: {field_id}")
+                return field_id, data
+            else:
+                self.log_result("Create Search Field", False, f"Failed to create search field: {response.status_code}", response.text)
+                return None, None
+                
+        except Exception as e:
+            self.log_result("Create Search Field", False, f"Create search field error: {str(e)}")
+            return None, None
+    
+    def update_search_field(self, token, field_id, field_data):
+        """Update a search field"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.put(
+                f"{self.backend_url}/admin/search-fields/{field_id}",
+                json=field_data,
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.log_result("Update Search Field", True, f"Search field {field_id} updated successfully")
+                return data
+            else:
+                self.log_result("Update Search Field", False, f"Failed to update search field: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Update Search Field", False, f"Update search field error: {str(e)}")
+            return None
+    
+    def delete_search_field(self, token, field_id):
+        """Delete a search field"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.delete(
+                f"{self.backend_url}/admin/search-fields/{field_id}",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                self.log_result("Delete Search Field", True, f"Search field {field_id} deleted successfully")
                 return True
             else:
-                self.log_result("Delete Saved Search", False, f"Failed to delete saved search: {response.status_code}", response.text)
+                self.log_result("Delete Search Field", False, f"Failed to delete search field: {response.status_code}", response.text)
                 return False
                 
         except Exception as e:
-            self.log_result("Delete Saved Search", False, f"Delete saved search error: {str(e)}")
+            self.log_result("Delete Search Field", False, f"Delete search field error: {str(e)}")
             return False
     
-    def test_unauthorized_access(self, search_id):
-        """Test accessing saved search without authentication"""
+    def reorder_search_fields(self, token, field_ids):
+        """Reorder search fields"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.post(
+                f"{self.backend_url}/admin/search-fields/reorder",
+                json=field_ids,
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                self.log_result("Reorder Search Fields", True, "Search fields reordered successfully")
+                return True
+            else:
+                self.log_result("Reorder Search Fields", False, f"Failed to reorder search fields: {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_result("Reorder Search Fields", False, f"Reorder search fields error: {str(e)}")
+            return False
+    
+    def test_non_admin_access(self, regular_token):
+        """Test that non-admin users cannot access admin endpoints"""
+        try:
+            headers = {"Authorization": f"Bearer {regular_token}"}
+            
+            # Test GET endpoint
+            response = self.session.get(
+                f"{self.backend_url}/admin/search-fields",
+                headers=headers
+            )
+            
+            if response.status_code == 403:
+                self.log_result("Non-Admin Access Test (GET)", True, "Correctly rejected non-admin request (403)")
+            else:
+                self.log_result("Non-Admin Access Test (GET)", False, f"Should reject non-admin request but got: {response.status_code}")
+            
+            # Test POST endpoint
+            test_field = {
+                "name_fa": "تست",
+                "name_en": "test_field",
+                "field_type": "text",
+                "is_active": True,
+                "order": 10
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/admin/search-fields",
+                json=test_field,
+                headers=headers
+            )
+            
+            if response.status_code == 403:
+                self.log_result("Non-Admin Access Test (POST)", True, "Correctly rejected non-admin request (403)")
+            else:
+                self.log_result("Non-Admin Access Test (POST)", False, f"Should reject non-admin request but got: {response.status_code}")
+                
+        except Exception as e:
+            self.log_result("Non-Admin Access Test", False, f"Non-admin access test error: {str(e)}")
+    
+    def test_unauthorized_access(self):
+        """Test accessing admin endpoints without authentication"""
         try:
             # Test without token
-            response = self.session.get(f"{self.backend_url}/saved-searches")
+            response = self.session.get(f"{self.backend_url}/admin/search-fields")
             
             if response.status_code in [401, 403]:
                 self.log_result("Unauthorized Access Test", True, f"Correctly rejected unauthenticated request ({response.status_code})")
@@ -158,27 +237,6 @@ class AdminSearchFieldsTester:
                 
         except Exception as e:
             self.log_result("Unauthorized Access Test", False, f"Unauthorized access test error: {str(e)}")
-    
-    def test_cross_user_access(self, user1_token, user2_token, search_id):
-        """Test that users cannot access each other's saved searches"""
-        try:
-            # User 2 tries to delete User 1's saved search
-            headers = {"Authorization": f"Bearer {user2_token}"}
-            
-            response = self.session.delete(
-                f"{self.backend_url}/saved-searches/{search_id}",
-                headers=headers
-            )
-            
-            if response.status_code == 404:
-                self.log_result("Cross-User Access Test", True, "Correctly prevented cross-user access (404)")
-            elif response.status_code == 403:
-                self.log_result("Cross-User Access Test", True, "Correctly prevented cross-user access (403)")
-            else:
-                self.log_result("Cross-User Access Test", False, f"Should prevent cross-user access but got: {response.status_code}", response.text)
-                
-        except Exception as e:
-            self.log_result("Cross-User Access Test", False, f"Cross-user access test error: {str(e)}")
     
     def run_comprehensive_test(self):
         """Run comprehensive saved search API tests"""
