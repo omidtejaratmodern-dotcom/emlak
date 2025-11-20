@@ -101,3 +101,74 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "پیاده‌سازی کامل قابلیت 'ذخیره جستجو' برای کاربران. این شامل ایجاد API endpoint در backend، اتصال دکمه در صفحه Properties، و امکان حذف و مشاهده جستجوهای ذخیره شده در داشبورد کاربر است."
+
+backend:
+  - task: "Delete Saved Search Endpoint"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "اضافه شدن endpoint DELETE /api/saved-searches/{search_id} برای حذف جستجوهای ذخیره شده. این endpoint بررسی می‌کند که جستجو متعلق به کاربر فعلی باشد."
+
+frontend:
+  - task: "Save Search Button in Properties Page"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Properties.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "دکمه 'ذخیره جستجو' به API متصل شد. modal ساده برای گرفتن نام جستجو از کاربر اضافه شد. فیلترهای فعال به API ارسال می‌شوند."
+  
+  - task: "Delete and Apply Search in SavedSearches Page"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Dashboard/SavedSearches.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "دکمه حذف به API متصل شد. دکمه 'مشاهده نتایج' اضافه شد که کاربر را با فیلترهای ذخیره شده به صفحه Properties هدایت می‌کند."
+  
+  - task: "API Functions for Saved Search"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/lib/api.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تابع deleteSavedSearch به api.js اضافه شد."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Delete Saved Search Endpoint"
+    - "Save Search Button in Properties Page"
+    - "Delete and Apply Search in SavedSearches Page"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "قابلیت 'ذخیره جستجو' کامل پیاده‌سازی شد. لطفا backend endpoints را تست کنید: 1) POST /api/saved-searches برای ایجاد جستجو 2) GET /api/saved-searches برای لیست جستجوها 3) DELETE /api/saved-searches/{search_id} برای حذف. در تست‌ها باید بررسی شود که هر کاربر فقط به جستجوهای خودش دسترسی دارد."
