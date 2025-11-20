@@ -8,9 +8,13 @@ import './i18n';
 // Pages
 import Home from './pages/Home';
 import Properties from './pages/Properties';
+import PropertyDetail from './pages/PropertyDetail';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import MyProperties from './pages/Dashboard/MyProperties';
+import Favorites from './pages/Dashboard/Favorites';
+import Messages from './pages/Dashboard/Messages';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
