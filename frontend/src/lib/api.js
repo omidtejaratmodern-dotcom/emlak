@@ -68,6 +68,11 @@ export const updateSearchField = (id, data) => api.put(`/admin/search-fields/${i
 export const deleteSearchField = (id) => api.delete(`/admin/search-fields/${id}`);
 export const reorderSearchFields = (fieldIds) => api.post('/admin/search-fields/reorder', fieldIds);
 
+// Admin - Saved Searches Management
+export const getAllSavedSearches = (params) => api.get('/admin/saved-searches', { params });
+export const updateSavedSearchAdmin = (id, data) => api.put(`/admin/saved-searches/${id}`, data);
+export const deleteSavedSearchAdmin = (id) => api.delete(`/admin/saved-searches/${id}`);
+
 // Public - Get active search fields for rendering
 export const getActiveSearchFields = async () => {
   const response = await api.get('/search-fields');
