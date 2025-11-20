@@ -148,6 +148,20 @@ backend:
         comment: "اضافه شدن endpoint DELETE /api/saved-searches/{search_id} برای حذف جستجوهای ذخیره شده. این endpoint بررسی می‌کند که جستجو متعلق به کاربر فعلی باشد."
       - working: true
         agent: "testing"
+
+
+  - task: "Admin Search Fields Management - Backend API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "API endpoints برای مدیریت فیلدهای جستجو اضافه شد: GET, POST, PUT, DELETE /admin/search-fields و POST /admin/search-fields/reorder. فقط admin access دارد."
+
         comment: "✅ TESTED: DELETE /api/saved-searches/{search_id} endpoint working correctly. Successfully deletes user's own saved searches, prevents cross-user access (returns 404 for unauthorized attempts), handles non-existent search IDs properly (404), and removes searches from database correctly."
 
 frontend:
