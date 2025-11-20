@@ -472,15 +472,15 @@ class AdminSearchFieldsTester:
 
 def main():
     """Main test execution"""
-    print("🏠 Real Estate App - Saved Search API Testing")
+    print("🏠 Real Estate App - Admin Search Fields API Testing")
     print("Testing Backend URL:", BACKEND_URL)
     print()
     
-    tester = SavedSearchTester()
+    tester = AdminSearchFieldsTester()
     success = tester.run_comprehensive_test()
     
     if success:
-        print("\n🎉 All tests passed! Saved Search API is working correctly.")
+        print("\n🎉 All tests passed! Admin Search Fields API is working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
