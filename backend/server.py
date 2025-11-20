@@ -489,6 +489,16 @@ async def delete_saved_search(
     return {"message": "Saved search deleted successfully"}
 
 
+# ==================== PUBLIC SEARCH FIELDS ENDPOINT ====================
+
+@api_router.get("/search-fields")
+async def get_public_search_fields():
+    """Get all active search fields (public endpoint for rendering filters)"""
+    fields = await db.search_fields.find({"is_active": True}).sort("order", 1).to_list(1000)
+    return [SearchField(**field) for field in fields]
+
+
+
 # ==================== SEARCH FIELD MANAGEMENT ENDPOINTS (ADMIN ONLY) ====================
 
 @api_router.get("/admin/search-fields")
