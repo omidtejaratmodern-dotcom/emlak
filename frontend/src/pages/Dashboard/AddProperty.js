@@ -32,6 +32,9 @@ const AddProperty = () => {
     latitude: '',
     longitude: '',
     amenities: [],
+    images: [],
+    images_360: [],
+    video_url: '',
     extra_fields: {}, // برای فیلدهای داینامیک
   });
 
