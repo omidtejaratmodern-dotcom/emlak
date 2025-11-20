@@ -451,6 +451,19 @@ async def get_saved_searches(
     searches = await db.saved_searches.find({"user_id": current_user["sub"]}).to_list(100)
     return [SavedSearch(**search) for search in searches]
 
+@api_router.delete("/saved-searches/{search_id}")
+async def delete_saved_search(
+    search_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    search = await db.saved_searches.find_one({"id": search_id, "user_id": current_user["sub"]})
+    if not search:
+        raise HTTPException(status_code=404, detail="Saved search not found")
+    
+    await db.saved_searches.delete_one({"id": search_id, "user_id": current_user["sub"]})
+    return {"message": "Saved search deleted successfully"}
+
+
 # ==================== REVIEW ENDPOINTS ====================
 
 @api_router.post("/reviews", response_model=Review)
