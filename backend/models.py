@@ -180,6 +180,28 @@ class BlogPost(BlogPostBase):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 
+
+# Search Field Models (for dynamic search fields management)
+class SearchFieldOption(BaseModel):
+    label: str
+    value: str
+
+class SearchFieldBase(BaseModel):
+    name_fa: str  # نام فارسی
+    name_en: str  # نام انگلیسی (برای key)
+    field_type: str  # text, number, select, checkbox, range
+    options: List[SearchFieldOption] = []  # برای select
+    is_active: bool = True
+    order: int = 0
+
+class SearchFieldCreate(SearchFieldBase):
+    pass
+
+class SearchField(SearchFieldBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
 # Auth Response Models
 class Token(BaseModel):
     access_token: str
