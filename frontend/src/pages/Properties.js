@@ -64,15 +64,7 @@ const Properties = () => {
   };
 
   const resetFilters = () => {
-    setFilters({
-      listing_type: '',
-      property_type: '',
-      min_price: '',
-      max_price: '',
-      bedrooms: '',
-      city: '',
-      search: '',
-    });
+    setFilters({});
     setSearchParams(new URLSearchParams());
   };
 
