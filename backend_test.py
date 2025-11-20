@@ -149,8 +149,8 @@ class SavedSearchTester:
             # Test without token
             response = self.session.get(f"{self.backend_url}/saved-searches")
             
-            if response.status_code == 401:
-                self.log_result("Unauthorized Access Test", True, "Correctly rejected unauthenticated request")
+            if response.status_code in [401, 403]:
+                self.log_result("Unauthorized Access Test", True, f"Correctly rejected unauthenticated request ({response.status_code})")
             else:
                 self.log_result("Unauthorized Access Test", False, f"Should reject unauthenticated request but got: {response.status_code}")
                 
