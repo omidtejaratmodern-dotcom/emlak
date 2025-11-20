@@ -78,6 +78,12 @@ export const getSMSSettings = () => api.get('/admin/sms-settings');
 export const updateSMSSettings = (data) => api.post('/admin/sms-settings', data);
 export const testSMSSettings = () => api.post('/admin/sms-settings/test');
 
+// Admin - Properties Management
+export const getAllPropertiesAdmin = (params) => api.get('/admin/properties', { params });
+export const updatePropertyAdmin = (id, data) => api.put(`/admin/properties/${id}`, data);
+export const updatePropertyStatus = (id, status) => api.patch(`/admin/properties/${id}/status`, null, { params: { status } });
+export const deletePropertyAdmin = (id) => api.delete(`/admin/properties/${id}`);
+
 // Property Image Upload
 export const uploadPropertyImages = (formData) => api.post('/properties/upload-images', formData, {
   headers: { 'Content-Type': 'multipart/form-data' }
