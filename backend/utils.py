@@ -22,22 +22,36 @@ def generate_unique_slug(title: str, existing_slugs: list) -> str:
         counter += 1
     return f"{slug}-{counter}"
 
-async def save_uploaded_file(file, upload_dir: str = "/app/backend/uploads") -> str:
-    """Save uploaded file and return the file path"""
-    Path(upload_dir).mkdir(parents=True, exist_ok=True)
+def save_uploaded_file(file, subdir: str = "general") -> str:
+    """
+    Save uploaded file and return the filename (not full path)
+    
+    Args:
+        file: UploadFile object
+        subdir: Subdirectory within uploads/ (e.g., 'properties', 'properties/360')
+    
+    Returns:
+        filename: Just the filename, not the full path
+    """
+    import uuid
+    
+    # Create upload directory
+    upload_dir = Path("/app/backend/uploads") / subdir
+    upload_dir.mkdir(parents=True, exist_ok=True)
     
     # Generate unique filename
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    file_extension = file.filename.split('.')[-1]
-    filename = f"{timestamp}_{file.filename}"
-    file_path = os.path.join(upload_dir, filename)
+    random_id = str(uuid.uuid4())[:8]
+    file_extension = file.filename.split('.')[-1] if '.' in file.filename else 'jpg'
+    filename = f"{timestamp}_{random_id}.{file_extension}"
+    file_path = upload_dir / filename
     
-    # Save file
+    # Save file synchronously (FastAPI will handle async)
+    import shutil
     with open(file_path, "wb") as buffer:
-        content = await file.read()
-        buffer.write(content)
+        shutil.copyfileobj(file.file, buffer)
     
-    return f"/uploads/{filename}"
+    return filename
 
 def format_currency(amount: float, currency: str = "تومان") -> str:
     """Format currency with proper separators"""
