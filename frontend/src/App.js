@@ -49,6 +49,7 @@ function AppContent() {
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/properties" element={<Properties />} />
+        <Route path="/properties/:id" element={<PropertyDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
@@ -59,7 +60,9 @@ function AppContent() {
             <ProtectedRoute>
               <Routes>
                 <Route index element={<Dashboard />} />
-                {/* Add more dashboard routes here */}
+                <Route path="properties" element={<MyProperties />} />
+                <Route path="favorites" element={<Favorites />} />
+                <Route path="messages" element={<Messages />} />
               </Routes>
             </ProtectedRoute>
           }
