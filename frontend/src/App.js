@@ -15,6 +15,14 @@ import Dashboard from './pages/Dashboard';
 import MyProperties from './pages/Dashboard/MyProperties';
 import Favorites from './pages/Dashboard/Favorites';
 import Messages from './pages/Dashboard/Messages';
+import Reviews from './pages/Dashboard/Reviews';
+import SavedSearches from './pages/Dashboard/SavedSearches';
+import Profile from './pages/Dashboard/Profile';
+import Settings from './pages/Dashboard/Settings';
+import Agencies from './pages/Agencies';
+import Agents from './pages/Agents';
+import About from './pages/About';
+import Contact from './pages/Contact';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
