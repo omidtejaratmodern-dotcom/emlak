@@ -285,18 +285,41 @@ const PropertyDetail = () => {
             {/* Contact Form */}
             <div className="bg-white rounded-lg shadow-md p-6 sticky top-24">
               <h3 className="text-xl font-bold mb-4">درخواست بازدید</h3>
-              <form className="space-y-4">
+              <form className="space-y-4" onSubmit={handleLeadSubmit}>
                 <div>
-                  <Label htmlFor="name">نام و نام خانوادگی</Label>
-                  <Input id="name" placeholder="نام خود را وارد کنید" className="mt-1" />
+                  <Label htmlFor="name">نام و نام خانوادگی *</Label>
+                  <Input 
+                    id="name" 
+                    placeholder="نام خود را وارد کنید" 
+                    className="mt-1"
+                    value={leadForm.name}
+                    onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
+                    required
+                  />
                 </div>
                 <div>
-                  <Label htmlFor="email">ایمیل</Label>
-                  <Input id="email" type="email" placeholder="ایمیل خود را وارد کنید" className="mt-1" />
+                  <Label htmlFor="email">ایمیل *</Label>
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="ایمیل خود را وارد کنید" 
+                    className="mt-1"
+                    value={leadForm.email}
+                    onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
+                    required
+                  />
                 </div>
                 <div>
-                  <Label htmlFor="phone">تلفن</Label>
-                  <Input id="phone" type="tel" placeholder="شماره تلفن خود را وارد کنید" className="mt-1" />
+                  <Label htmlFor="phone">تلفن *</Label>
+                  <Input 
+                    id="phone" 
+                    type="tel" 
+                    placeholder="شماره تلفن خود را وارد کنید" 
+                    className="mt-1"
+                    value={leadForm.phone}
+                    onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
+                    required
+                  />
                 </div>
                 <div>
                   <Label htmlFor="message">پیام</Label>
@@ -305,10 +328,16 @@ const PropertyDetail = () => {
                     placeholder="پیام خود را بنویسید..."
                     rows={4}
                     className="mt-1"
+                    value={leadForm.message}
+                    onChange={(e) => setLeadForm({ ...leadForm, message: e.target.value })}
                   />
                 </div>
-                <Button className="w-full bg-[#FF6B6B] hover:bg-[#ff5252]">
-                  ارسال درخواست
+                <Button 
+                  type="submit"
+                  disabled={submittingLead}
+                  className="w-full bg-[#FF6B6B] hover:bg-[#ff5252]"
+                >
+                  {submittingLead ? 'در حال ارسال...' : 'ارسال درخواست'}
                 </Button>
               </form>
 
