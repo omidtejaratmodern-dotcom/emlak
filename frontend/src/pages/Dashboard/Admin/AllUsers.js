@@ -5,9 +5,10 @@ import {
   createUserAdmin, 
   updateUserAdmin, 
   toggleUserStatus, 
-  deleteUserAdmin
+  deleteUserAdmin,
+  resetUserPassword 
 } from '../../../lib/api';
-import { User, Trash2, Edit, X, Save, Plus, UserCheck, UserX } from 'lucide-react';
+import { User, Trash2, Edit, X, Save, Plus, Key, UserCheck, UserX } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/select';
