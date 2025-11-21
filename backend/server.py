@@ -217,6 +217,7 @@ async def create_property(
     property_obj = Property(**property_dict)
     await db.properties.insert_one(property_obj.dict())
     
+    return property_obj
 
 
 # ==================== PROPERTY IMAGE UPLOAD ENDPOINTS ====================
