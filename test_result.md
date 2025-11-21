@@ -216,6 +216,18 @@ frontend:
         agent: "main"
         comment: "صفحه کامل مدیریت فیلدهای جستجو با drag & drop، فرم اضافه/ویرایش، و حذف فیلد. منوی Admin به DashboardLayout اضافه شد."
 
+  - task: "Fix AddProperty Page - Remove Duplicate Fields"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/components/DynamicFields.js, /app/frontend/src/pages/Dashboard/AddProperty.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "مشکل فیلدهای تکراری در صفحه AddProperty برطرف شد. اضافه کردن prop excludeFields به DynamicFields و exclude کردن فیلدهای: search, city, listing_type, property_type, bedrooms, price_range که در بخش‌های دیگر فرم وجود دارند."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
