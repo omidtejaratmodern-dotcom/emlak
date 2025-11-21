@@ -215,9 +215,9 @@ const PropertyDetail = () => {
                     <Phone className="w-4 h-4" />
                     09196479967
                   </a>
-                  <a href="mailto:agent@homez.com" className="flex items-center gap-2 text-slate-700 hover:text-[#FF6B6B]">
+                  <a href="mailto:agent@Emlak Alphabet.com" className="flex items-center gap-2 text-slate-700 hover:text-[#FF6B6B]">
                     <Mail className="w-4 h-4" />
-                    agent@homez.com
+                    agent@Emlak Alphabet.com
                   </a>
                 </div>
               </div>
