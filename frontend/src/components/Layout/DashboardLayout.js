@@ -66,7 +66,7 @@ const DashboardLayout = ({ children }) => {
                   <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
                 </svg>
               </div>
-              <span className="text-xl font-bold">homez</span>
+              <span className="text-xl font-bold">Emlak Alphabet</span>
             </Link>
           </div>
           <div className="flex items-center gap-4">
