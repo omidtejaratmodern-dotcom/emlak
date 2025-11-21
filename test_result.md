@@ -380,10 +380,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Save Search Button in Properties Page"
-    - "Delete and Apply Search in SavedSearches Page"
-    - "API Functions for Saved Search"
-    - "Admin Panel - Search Fields Management Page"
+    - "Map Settings API - Public Endpoint"
+    - "Admin Map Settings Management"
+    - "Search Fields with use_in System"
+    - "Properties Status Filter Verification"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
