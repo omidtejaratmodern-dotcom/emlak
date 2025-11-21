@@ -1080,6 +1080,50 @@ class PropertyTester:
         
         return True
     
+    def run_phase2_tests(self):
+        """Run Phase 2 specific tests as requested in the review"""
+        print("🚀 Starting Phase 2 Backend API Tests...")
+        print("=" * 60)
+        
+        # Step 1: Register test users
+        print("\n📝 Step 1: User Registration")
+        self.admin_token, self.admin_id = self.register_test_user("admin")
+        self.regular_user_token, self.regular_user_id = self.register_test_user("user")
+        
+        if not self.admin_token or not self.regular_user_token:
+            print("❌ Cannot proceed without valid users")
+            return False
+        
+        # Test 1: Map Settings API - Get Default Settings
+        print("\n🗺️ Test 1: Map Settings API - Get Default Settings")
+        public_map_settings = self.test_get_public_map_settings()
+        
+        # Test 2: Admin Map Settings - Get (با authentication)
+        print("\n🔐 Test 2: Admin Map Settings - Get (با authentication)")
+        admin_map_settings = self.test_get_admin_map_settings(self.admin_token)
+        
+        # Test 3: Admin Map Settings - Update
+        print("\n✏️ Test 3: Admin Map Settings - Update")
+        updated_map_settings = self.test_update_admin_map_settings(self.admin_token)
+        
+        # Test 4: Admin Map Settings - Unauthorized Access
+        print("\n🚫 Test 4: Admin Map Settings - Unauthorized Access")
+        self.test_admin_map_settings_unauthorized()
+        
+        # Test 5: Admin Map Settings - Non-Admin Access
+        print("\n🚫 Test 5: Admin Map Settings - Non-Admin Access")
+        self.test_admin_map_settings_non_admin(self.regular_user_token)
+        
+        # Test 6: Search Fields with use_in
+        print("\n🔍 Test 6: Search Fields with use_in")
+        search_fields_with_use_in = self.test_search_fields_with_use_in()
+        
+        # Test 7: Properties Endpoint (بررسی status filter)
+        print("\n🏠 Test 7: Properties Endpoint (بررسی status filter)")
+        properties_status_all = self.test_properties_status_all_phase2()
+        
+        return True
+    
     def run_public_search_fields_test(self):
         """Run tests for public search fields endpoint"""
         print("🚀 Starting Public Search Fields API Tests...")
