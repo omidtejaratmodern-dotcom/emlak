@@ -236,9 +236,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Save Search Button in Properties Page"
-    - "Delete and Apply Search in SavedSearches Page"
-    - "API Functions for Saved Search"
+    - "Fix AddProperty Page - Remove Duplicate Fields"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
