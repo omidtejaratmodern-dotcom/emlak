@@ -49,6 +49,7 @@ const DashboardLayout = ({ children }) => {
     { path: '/dashboard/admin/saved-searches', icon: BookmarkCheck, label: '🔧 مدیریت جستجوهای ذخیره شده', roles: ['admin'] },
     { path: '/dashboard/admin/search-fields', icon: Sliders, label: '🔧 مدیریت فیلدهای جستجو', roles: ['admin'] },
     { path: '/dashboard/admin/sms-settings', icon: Smartphone, label: '🔧 تنظیمات پیامک (کاوه‌نگار)', roles: ['admin'] },
+    { path: '/dashboard/admin/map-settings', icon: Map, label: '🔧 تنظیمات نقشه', roles: ['admin'] },
   ];
 
   const filteredMenuItems = menuItems.filter(item => 
