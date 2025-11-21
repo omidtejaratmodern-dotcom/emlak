@@ -22,10 +22,21 @@ const DynamicFields = ({ values, onChange, mode = 'search', excludeFields = [] }
   const fetchFields = async () => {
     try {
       const activeFields = await getActiveSearchFields();
+      
+      // Filter based on mode and use_in
+      let filteredFields = activeFields.filter(field => {
+        // Check use_in field
+        if (field.use_in === 'both') return true;
+        if (mode === 'search' && field.use_in === 'search') return true;
+        if (mode === 'form' && field.use_in === 'form') return true;
+        return false;
+      });
+      
       // Filter out excluded fields
-      const filteredFields = activeFields.filter(
+      filteredFields = filteredFields.filter(
         field => !excludeFields.includes(field.name_en)
       );
+      
       setFields(filteredFields);
     } catch (error) {
       console.error('Failed to fetch fields:', error);
