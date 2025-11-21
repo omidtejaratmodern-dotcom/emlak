@@ -53,7 +53,7 @@ const Register = () => {
                 <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
               </svg>
             </div>
-            <span className="text-2xl font-bold">homez</span>
+            <span className="text-2xl font-bold">Emlak Alphabet</span>
           </Link>
           <h2 className="text-3xl font-bold text-gray-900">ثبت نام</h2>
           <p className="mt-2 text-sm text-gray-600">
