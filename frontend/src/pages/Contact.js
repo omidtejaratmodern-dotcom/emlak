@@ -64,7 +64,7 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1">ایمیل</h3>
-                  <p className="text-slate-600">info@homez.com</p>
+                  <p className="text-slate-600">info@Emlak Alphabet.com</p>
                 </div>
               </div>
             </div>
