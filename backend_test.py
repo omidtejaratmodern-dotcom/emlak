@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """
-Backend API Test Suite for Real Estate Platform - Phase 1 Testing
+Backend API Test Suite for Real Estate Platform - Phase 2 Testing
 Tests the following endpoints:
+- Map Settings API - Get Default Settings: GET /api/map-settings
+- Admin Map Settings - Get: GET /api/admin/map-settings (with admin authentication)
+- Admin Map Settings - Update: PUT /api/admin/map-settings (with admin authentication)
+- Search Fields with use_in: GET /api/search-fields (همه فیلدها باید use_in داشته باشند)
+- Properties Endpoint (status filter): GET /api/properties?status=all
+
+Previous Phase 1 endpoints also included:
 - Property Creation: POST /api/properties (with published status)
 - Property Listing: GET /api/properties (with status filters)
 - Lead Creation: POST /api/leads (Request Tour functionality)
 - Favorites: POST /api/favorites (Add to favorites functionality)
-- Search Fields: GET /api/search-fields (Get active search fields - public endpoint)
 - Admin Search Fields: GET /api/admin/search-fields (Get all search fields)
 - POST /api/admin/search-fields (Create new search field)
 - PUT /api/admin/search-fields/{field_id} (Update search field)
