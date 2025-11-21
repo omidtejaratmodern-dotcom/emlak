@@ -52,7 +52,7 @@ const Footer = () => {
             <ul className="space-y-2 text-sm text-slate-400">
               <li>تهران، خیابان ولیعصر</li>
               <li>تلفن: 021-12345678</li>
-              <li>ایمیل: info@homez.com</li>
+              <li>ایمیل: info@emlak-alphabet.com</li>
             </ul>
           </div>
         </div>
