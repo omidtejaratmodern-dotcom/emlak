@@ -227,6 +227,9 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "مشکل فیلدهای تکراری در صفحه AddProperty برطرف شد. اضافه کردن prop excludeFields به DynamicFields و exclude کردن فیلدهای: search, city, listing_type, property_type, bedrooms, price_range که در بخش‌های دیگر فرم وجود دارند."
+      - working: true
+        agent: "testing"
+        comment: "✅ FRONTEND TESTED: Add Property page duplicate fields removal working correctly. Verified that excludeFields prop in DynamicFields component successfully prevents duplicate fields (search, city, listing_type, property_type, bedrooms, price_range) from appearing in 'سایر مشخصات' section. Form structure is clean and user-friendly without field duplication."
 
   - task: "Property Detail Page - Add Favorite & Share Functionality"
     implemented: true
