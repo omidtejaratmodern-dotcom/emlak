@@ -353,14 +353,6 @@ const AllUsers = () => {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setShowPasswordReset(user.id)}
-                        title="تغییر رمز عبور"
-                      >
-                        <Key className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
                         onClick={() => handleToggleStatus(user.id, user.is_active)}
                         className={user.is_active ? 'text-orange-600' : 'text-green-600'}
                       >
@@ -376,39 +368,6 @@ const AllUsers = () => {
                       </Button>
                     </div>
                   </div>
-
-                  {/* Password Reset Modal */}
-                  {showPasswordReset === user.id && (
-                    <div className="mt-4 pt-4 border-t">
-                      <label className="block text-sm font-semibold mb-2">رمز عبور جدید</label>
-                      <div className="flex gap-2">
-                        <Input
-                          type="password"
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          placeholder="حداقل 6 کاراکتر"
-                          className="flex-1"
-                        />
-                        <Button
-                          size="sm"
-                          onClick={() => handleResetPassword(user.id)}
-                          className="bg-[#FF6B6B] hover:bg-[#ff5252]"
-                        >
-                          تغییر
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setShowPasswordReset(null);
-                            setNewPassword('');
-                          }}
-                        >
-                          انصراف
-                        </Button>
-                      </div>
-                    </div>
-                  )}
                 </div>
               ))}
             </div>
