@@ -227,6 +227,27 @@ class SMSSettings(SMSSettingsBase):
     last_test_status: Optional[str] = None  # success, failed
 
 
+# Map Settings Models (for Map configuration)
+class MapSettingsBase(BaseModel):
+    default_map: str = "openstreetmap"  # openstreetmap, neshan
+    neshan_enabled: bool = False
+    neshan_api_key: Optional[str] = None
+    default_center_lat: float = 35.6892  # تهران
+    default_center_lng: float = 51.3890
+    default_zoom: int = 13
+
+class MapSettingsCreate(MapSettingsBase):
+    pass
+
+class MapSettingsUpdate(MapSettingsBase):
+    pass
+
+class MapSettings(MapSettingsBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+
 # Auth Response Models
 class Token(BaseModel):
     access_token: str
