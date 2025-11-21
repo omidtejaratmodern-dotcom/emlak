@@ -10,6 +10,7 @@ import { toast } from '../../hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import DynamicFields from '../../components/DynamicFields';
 import ImageUploader from '../../components/ImageUploader';
+import MapPicker from '../../components/MapPicker';
 
 const AddProperty = () => {
   const navigate = useNavigate();
