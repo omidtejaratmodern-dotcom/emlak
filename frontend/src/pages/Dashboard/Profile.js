@@ -78,8 +78,24 @@ const Profile = () => {
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   className="mt-1"
+                  placeholder="09121234567"
                 />
               </div>
+            </div>
+
+            <div>
+              <Label htmlFor="whatsapp_phone">شماره واتساپ (اختیاری)</Label>
+              <Input
+                id="whatsapp_phone"
+                value={formData.whatsapp_phone}
+                onChange={(e) => setFormData({ ...formData, whatsapp_phone: e.target.value })}
+                className="mt-1"
+                placeholder="+989121234567 یا 09121234567"
+                dir="ltr"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                این شماره برای ارسال اعلان‌های واتساپ استفاده می‌شود
+              </p>
             </div>
 
             <div className="flex gap-2 pt-4">
