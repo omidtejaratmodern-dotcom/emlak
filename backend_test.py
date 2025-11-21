@@ -899,49 +899,40 @@ class PropertyTester:
 
 def main():
     """Main test execution"""
-    print("🏠 Real Estate App - Search Fields API Testing")
+    print("🏠 Real Estate App - Property Creation API Testing")
     print("Testing Backend URL:", BACKEND_URL)
     print()
     
-    tester = SearchFieldsTester()
+    tester = PropertyTester()
     
-    # Run public search fields test first (as requested)
+    # Run property creation tests (as requested in the review)
     print("=" * 80)
-    print("🌐 PUBLIC SEARCH FIELDS ENDPOINT TESTING")
+    print("🏠 PROPERTY CREATION ENDPOINT TESTING")
     print("=" * 80)
     
-    public_success = tester.run_public_search_fields_test()
+    property_success = tester.run_property_creation_test()
     
-    # Show public test summary
+    # Show property test summary
     print("\n" + "=" * 60)
-    print("📊 PUBLIC SEARCH FIELDS TEST SUMMARY")
+    print("📊 PROPERTY CREATION TEST SUMMARY")
     print("=" * 60)
     
-    public_tests = [result for result in tester.test_results]
-    total_public_tests = len(public_tests)
-    passed_public_tests = sum(1 for result in public_tests if result["success"])
-    failed_public_tests = total_public_tests - passed_public_tests
+    property_tests = [result for result in tester.test_results]
+    total_property_tests = len(property_tests)
+    passed_property_tests = sum(1 for result in property_tests if result["success"])
+    failed_property_tests = total_property_tests - passed_property_tests
     
-    print(f"Total Public Tests: {total_public_tests}")
-    print(f"Passed: {passed_public_tests} ✅")
-    print(f"Failed: {failed_public_tests} ❌")
-    if total_public_tests > 0:
-        print(f"Success Rate: {(passed_public_tests/total_public_tests)*100:.1f}%")
+    print(f"Total Property Tests: {total_property_tests}")
+    print(f"Passed: {passed_property_tests} ✅")
+    print(f"Failed: {failed_property_tests} ❌")
+    if total_property_tests > 0:
+        print(f"Success Rate: {(passed_property_tests/total_property_tests)*100:.1f}%")
     
-    if failed_public_tests > 0:
-        print("\n❌ FAILED PUBLIC TESTS:")
-        for result in public_tests:
+    if failed_property_tests > 0:
+        print("\n❌ FAILED PROPERTY TESTS:")
+        for result in property_tests:
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
-    
-    # Ask if user wants to run admin tests too
-    print("\n" + "=" * 80)
-    print("🔧 ADMIN SEARCH FIELDS ENDPOINT TESTING")
-    print("=" * 80)
-    print("Note: Admin tests require user registration and authentication")
-    
-    # For automated testing, we'll run admin tests too
-    admin_success = tester.run_comprehensive_test()
     
     # Final summary
     print("\n" + "=" * 80)
@@ -964,10 +955,10 @@ def main():
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
-    overall_success = public_success and admin_success and failed_tests == 0
+    overall_success = property_success and failed_tests == 0
     
     if overall_success:
-        print("\n🎉 All tests passed! Search Fields API is working correctly.")
+        print("\n🎉 All tests passed! Property Creation API is working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
