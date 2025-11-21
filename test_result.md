@@ -228,6 +228,21 @@ frontend:
         agent: "main"
         comment: "مشکل فیلدهای تکراری در صفحه AddProperty برطرف شد. اضافه کردن prop excludeFields به DynamicFields و exclude کردن فیلدهای: search, city, listing_type, property_type, bedrooms, price_range که در بخش‌های دیگر فرم وجود دارند."
 
+  - task: "Public Search Fields Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Endpoint GET /api/search-fields برای دریافت فیلدهای فعال جستجو (عمومی) پیاده‌سازی شد."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: GET /api/search-fields endpoint working perfectly! Comprehensive testing performed with 5 test scenarios (100% pass rate). Key findings: 1) Returns 8 active search fields (6 core + 2 additional), 2) All 6 required core fields present: search, listing_type, property_type, city, bedrooms, price_range, 3) Fields correctly sorted by order (2,3,4,5,6,7,8,9), 4) All returned fields have is_active=true, 5) All fields have proper structure with required fields (id, name_fa, name_en, field_type, options, order), 6) Select fields properly include options arrays, 7) Public endpoint requires no authentication. Backend API is production-ready for dynamic search fields functionality."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
