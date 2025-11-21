@@ -11,7 +11,7 @@ const About = () => {
       <div className="bg-slate-900 text-white py-16">
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-4xl font-bold mb-4">درباره ما</h1>
-          <p className="text-slate-300">آشنایی با پلتفرم homez</p>
+          <p className="text-slate-300">آشنایی با پلتفرم Emlak Alphabet</p>
         </div>
       </div>
 
@@ -20,10 +20,10 @@ const About = () => {
           <div className="bg-white rounded-lg shadow-md p-8 mb-8">
             <h2 className="text-2xl font-bold mb-4">ما کی هستیم؟</h2>
             <p className="text-slate-700 leading-relaxed mb-4">
-              homez یک پلتفرم جامع و پیشرفته برای خرید، فروش و اجاره املاک است. ما با ارائه خدمات حرفه‌ای و به‌روز، تلاش می‌کنیم تا فرآیند خرید و فروش ملک را آسان‌تر و سریع‌تر کنیم.
+              Emlak Alphabet یک پلتفرم جامع و پیشرفته برای خرید، فروش و اجاره املاک است. ما با ارائه خدمات حرفه‌ای و به‌روز، تلاش می‌کنیم تا فرآیند خرید و فروش ملک را آسان‌تر و سریع‌تر کنیم.
             </p>
             <p className="text-slate-700 leading-relaxed">
-              با بیش از هزاران ملک ثبت شده و صدها مشاور متخصص، homez بهترین انتخاب برای یافتن خانه رویایی شما است.
+              با بیش از هزاران ملک ثبت شده و صدها مشاور متخصص، Emlak Alphabet بهترین انتخاب برای یافتن خانه رویایی شما است.
             </p>
           </div>
 
