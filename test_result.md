@@ -228,6 +228,30 @@ frontend:
         agent: "main"
         comment: "مشکل فیلدهای تکراری در صفحه AddProperty برطرف شد. اضافه کردن prop excludeFields به DynamicFields و exclude کردن فیلدهای: search, city, listing_type, property_type, bedrooms, price_range که در بخش‌های دیگر فرم وجود دارند."
 
+  - task: "Property Detail Page - Add Favorite & Share Functionality"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/PropertyDetail.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "دکمه‌های علاقه‌مندی و اشتراک‌گذاری در صفحه نمایش ملک فعال شدند: 1) دکمه قلب به API favorites متصل شد 2) دکمه اشتراک‌گذاری با Web Share API یا کپی لینک کار می‌کند 3) بررسی وضعیت favorite هنگام بارگذاری صفحه"
+
+  - task: "Property Detail Page - Lead Form (Request Tour)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/PropertyDetail.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "فرم درخواست بازدید در صفحه نمایش ملک به API leads متصل شد: 1) فیلدهای name, email, phone, message 2) validation و error handling 3) پیام موفقیت پس از ارسال 4) پاک کردن فرم پس از ارسال موفق"
+
   - task: "Public Search Fields Endpoint"
     implemented: true
     working: true
