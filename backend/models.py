@@ -95,9 +95,11 @@ class PropertyImage(BaseModel):
 class LeadBase(BaseModel):
     property_id: str
     name: str
-    email: EmailStr
+    email: Optional[EmailStr] = None  # اختیاری شد
     phone: str
     message: str
+    viewing_date: Optional[str] = None  # تاریخ بازدید (YYYY-MM-DD)
+    viewing_time: Optional[str] = None  # ساعت بازدید (HH:MM)
     lead_type: str = "inquiry"  # inquiry, viewing_request, offer
 
 class LeadCreate(LeadBase):
