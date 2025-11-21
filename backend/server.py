@@ -11,9 +11,7 @@ from datetime import datetime
 
 # Import KaveNegar for SMS functionality
 try:
-    from kavenegar import KavenegarAPI
-    from kavenegar.exceptions import APIException as KavenegarAPIException
-    from kavenegar.exceptions import HTTPException as KavenegarHTTPException
+    from kavenegar import KavenegarAPI, APIException as KavenegarAPIException, HTTPException as KavenegarHTTPException
     KAVENEGAR_AVAILABLE = True
 except ImportError:
     KAVENEGAR_AVAILABLE = False
