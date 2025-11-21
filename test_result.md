@@ -311,7 +311,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Property Creation Endpoint"
+    - "Save Search Button in Properties Page"
+    - "Delete and Apply Search in SavedSearches Page"
+    - "API Functions for Saved Search"
+    - "Admin Panel - Search Fields Management Page"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
