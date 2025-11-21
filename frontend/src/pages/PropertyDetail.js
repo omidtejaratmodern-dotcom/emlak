@@ -28,7 +28,10 @@ const PropertyDetail = () => {
 
   useEffect(() => {
     fetchProperty();
-  }, [id]);
+    if (user) {
+      checkFavoriteStatus();
+    }
+  }, [id, user]);
 
   const fetchProperty = async () => {
     try {
@@ -38,6 +41,95 @@ const PropertyDetail = () => {
       console.error('Failed to fetch property:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const checkFavoriteStatus = async () => {
+    try {
+      const response = await getFavorites();
+      const favorites = response.data.favorites || [];
+      setIsFavorite(favorites.some(fav => fav.property_id === id));
+    } catch (error) {
+      console.error('Failed to check favorite status:', error);
+    }
+  };
+
+  const handleToggleFavorite = async () => {
+    if (!user) {
+      toast.error('برای افزودن به علاقه‌مندی‌ها باید وارد شوید');
+      return;
+    }
+
+    try {
+      if (isFavorite) {
+        await removeFavorite(id);
+        toast.success('از علاقه‌مندی‌ها حذف شد');
+        setIsFavorite(false);
+      } else {
+        await addFavorite(id);
+        toast.success('به علاقه‌مندی‌ها اضافه شد');
+        setIsFavorite(true);
+      }
+    } catch (error) {
+      console.error('Failed to toggle favorite:', error);
+      toast.error('خطا در انجام عملیات');
+    }
+  };
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: property.title,
+          text: property.description,
+          url: url,
+        });
+        toast.success('اشتراک‌گذاری با موفقیت انجام شد');
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          copyToClipboard(url);
+        }
+      }
+    } else {
+      copyToClipboard(url);
+    }
+  };
+
+  const copyToClipboard = (text) => {
+    navigator.clipboard.writeText(text).then(() => {
+      toast.success('لینک کپی شد');
+    }).catch(() => {
+      toast.error('خطا در کپی کردن لینک');
+    });
+  };
+
+  const handleLeadSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!leadForm.name || !leadForm.email || !leadForm.phone) {
+      toast.error('لطفا تمام فیلدها را پر کنید');
+      return;
+    }
+
+    setSubmittingLead(true);
+    try {
+      await createLead({
+        property_id: id,
+        name: leadForm.name,
+        email: leadForm.email,
+        phone: leadForm.phone,
+        message: leadForm.message
+      });
+      
+      toast.success('درخواست شما با موفقیت ارسال شد');
+      setLeadForm({ name: '', email: '', phone: '', message: '' });
+    } catch (error) {
+      console.error('Failed to submit lead:', error);
+      toast.error('خطا در ارسال درخواست');
+    } finally {
+      setSubmittingLead(false);
     }
   };
 
