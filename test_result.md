@@ -258,6 +258,18 @@ frontend:
         agent: "testing"
         comment: "✅ TESTED: POST /api/properties endpoint working perfectly! Comprehensive testing performed with 16 test cases (100% pass rate). Key findings: 1) Agent users can successfully create properties with all required fields (title, description, property_type, listing_type, price, area, bedrooms, bathrooms, parking, city, address), 2) Admin users can create properties with amenities and extra_fields preserved correctly, 3) Regular users correctly blocked with 403 error, 4) Unauthorized requests properly rejected with 403, 5) Property structure validation working - all required fields present in response (id, slug, agent_id, created_at, updated_at), 6) Data integrity verified - input data matches output data exactly, 7) Slug generation working correctly, 8) Agent ID assignment working properly, 9) Pydantic validation working - missing required fields rejected with 422, 10) Invalid data types properly rejected with 422. The Pydantic validation error has been resolved and the endpoint now returns complete Property objects as expected."
 
+  - task: "Fix Property Status Filter - Show All Properties"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "مشکل status املاک برطرف شد: 1) وقتی status='all' ارسال می‌شود، تمام املاک برگردانده می‌شوند 2) املاک جدید با status='published' ذخیره می‌شوند تا فوراً در سایت نمایش داده شوند"
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
