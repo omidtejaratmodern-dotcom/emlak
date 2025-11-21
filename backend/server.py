@@ -1285,6 +1285,68 @@ async def test_sms_settings(
         raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}")
 
 
+# ==================== MAP SETTINGS ENDPOINTS (ADMIN) ====================
+
+@api_router.get("/admin/map-settings", response_model=MapSettings)
+async def get_map_settings(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get map settings (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    settings = await db.map_settings.find_one({})
+    if not settings:
+        # Return default settings if none exist
+        default_settings = MapSettings()
+        await db.map_settings.insert_one(default_settings.dict())
+        return default_settings
+    
+    return MapSettings(**settings)
+
+@api_router.put("/admin/map-settings", response_model=MapSettings)
+async def update_map_settings(
+    settings_data: MapSettingsUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update map settings (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    existing = await db.map_settings.find_one({})
+    
+    if existing:
+        # Update existing settings
+        settings_dict = settings_data.dict()
+        settings_dict["updated_at"] = datetime.utcnow()
+        
+        await db.map_settings.update_one(
+            {"id": existing["id"]},
+            {"$set": settings_dict}
+        )
+        
+        updated = await db.map_settings.find_one({"id": existing["id"]})
+        return MapSettings(**updated)
+    else:
+        # Create new settings
+        new_settings = MapSettings(**settings_data.dict())
+        await db.map_settings.insert_one(new_settings.dict())
+        return new_settings
+
+@api_router.get("/map-settings")
+async def get_public_map_settings():
+    """Get map settings (public endpoint for frontend)"""
+    settings = await db.map_settings.find_one({})
+    if not settings:
+        # Return default settings
+        return MapSettings().dict()
+    
+    # Don't expose API keys to public
+    safe_settings = MapSettings(**settings).dict()
+    if not safe_settings.get("neshan_enabled"):
+        safe_settings["neshan_api_key"] = None
+    
+    return safe_settings
 
 
 # ==================== PUBLIC SEARCH FIELDS ENDPOINT ====================
