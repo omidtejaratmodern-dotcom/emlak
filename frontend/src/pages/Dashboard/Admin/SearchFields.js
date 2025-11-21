@@ -55,13 +55,18 @@ function SortableFieldItem({ field, onEdit, onDelete }) {
       </div>
       
       <div className="flex-1">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <h3 className="font-semibold text-lg">{field.name_fa}</h3>
           <span className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">
             {field.name_en}
           </span>
           <span className="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded">
             {field.field_type}
+          </span>
+          <span className="text-xs text-purple-700 bg-purple-100 px-2 py-1 rounded">
+            {field.use_in === 'both' ? '🔍📝 جستجو و فرم' : 
+             field.use_in === 'search' ? '🔍 فقط جستجو' : 
+             '📝 فقط فرم'}
           </span>
           <span className={`text-xs px-2 py-1 rounded ${
             field.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
