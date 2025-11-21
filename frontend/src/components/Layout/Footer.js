@@ -11,16 +11,16 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Logo & Description */}
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 bg-[#FF6B6B] rounded-full flex items-center justify-center">
-                <svg viewBox="0 0 24 24" fill="white" className="w-6 h-6">
-                  <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-                </svg>
-              </div>
-              <span className="text-xl font-bold">homez</span>
+            <div className="flex items-center gap-3 mb-4">
+              <img 
+                src="/emlak-alphabet-logo.png" 
+                alt="Emlak Alphabet" 
+                className="h-10 w-auto"
+              />
+              <span className="text-xl font-bold">Emlak Alphabet</span>
             </div>
             <p className="text-slate-400 text-sm">
-              لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است
+              پلتفرم جامع خرید، فروش و اجاره املاک با بهترین خدمات و امکانات
             </p>
           </div>
 
