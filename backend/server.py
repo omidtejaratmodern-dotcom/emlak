@@ -216,6 +216,9 @@ async def create_property(
     property_dict["slug"] = slug
     property_dict["agent_id"] = current_user["sub"]
     property_dict["agency_id"] = user.get("agency_id")
+    # Set status to published by default so properties appear immediately
+    if "status" not in property_dict or property_dict["status"] == "pending":
+        property_dict["status"] = "published"
     
     property_obj = Property(**property_dict)
     await db.properties.insert_one(property_obj.dict())
