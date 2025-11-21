@@ -26,6 +26,7 @@ import SMSSettings from './pages/Dashboard/Admin/SMSSettings';
 import AllProperties from './pages/Dashboard/Admin/AllProperties';
 import AllFavorites from './pages/Dashboard/Admin/AllFavorites';
 import AllReviews from './pages/Dashboard/Admin/AllReviews';
+import AllUsers from './pages/Dashboard/Admin/AllUsers';
 import Agencies from './pages/Agencies';
 import Agents from './pages/Agents';
 import About from './pages/About';
