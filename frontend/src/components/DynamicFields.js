@@ -9,8 +9,9 @@ import { getActiveSearchFields } from '../lib/api';
  * @param {Object} values - مقادیر فعلی فیلدها
  * @param {Function} onChange - callback برای تغییر مقادیر
  * @param {string} mode - 'search' یا 'form' (برای Properties یا AddProperty)
+ * @param {Array} excludeFields - لیست نام فیلدهایی که نباید نمایش داده شوند (مثلاً ['search', 'city'])
  */
-const DynamicFields = ({ values, onChange, mode = 'search' }) => {
+const DynamicFields = ({ values, onChange, mode = 'search', excludeFields = [] }) => {
   const [fields, setFields] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -21,7 +22,11 @@ const DynamicFields = ({ values, onChange, mode = 'search' }) => {
   const fetchFields = async () => {
     try {
       const activeFields = await getActiveSearchFields();
-      setFields(activeFields);
+      // Filter out excluded fields
+      const filteredFields = activeFields.filter(
+        field => !excludeFields.includes(field.name_en)
+      );
+      setFields(filteredFields);
     } catch (error) {
       console.error('Failed to fetch fields:', error);
     } finally {
