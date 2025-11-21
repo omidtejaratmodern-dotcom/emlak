@@ -36,13 +36,13 @@ const Header = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-[#FF6B6B] rounded-full flex items-center justify-center">
-              <svg viewBox="0 0 24 24" fill="white" className="w-6 h-6">
-                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-              </svg>
-            </div>
-            <span className="text-xl font-bold">homez</span>
+          <Link to="/" className="flex items-center gap-3">
+            <img 
+              src="/emlak-alphabet-logo.png" 
+              alt="Emlak Alphabet" 
+              className="h-10 w-auto"
+            />
+            <span className="text-xl font-bold">Emlak Alphabet</span>
           </Link>
 
           {/* Desktop Navigation */}
