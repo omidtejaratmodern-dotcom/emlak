@@ -251,7 +251,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Fix AddProperty Page - Remove Duplicate Fields"
+    - "Public Search Fields Endpoint"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
