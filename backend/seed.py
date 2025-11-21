@@ -26,7 +26,7 @@ async def seed_database():
         {
             "id": str(uuid.uuid4()),
             "username": "sadeghi85545",
-            "email": "admin@homez.com",
+            "email": "admin@emlak-alphabet.com",
             "password": get_password_hash("09196479967"),
             "full_name": "مدیر سیستم",
             "phone": "09196479967",
@@ -38,7 +38,7 @@ async def seed_database():
         {
             "id": str(uuid.uuid4()),
             "username": "Ali_Tufan",
-            "email": "agent@homez.com",
+            "email": "agent@emlak-alphabet.com",
             "password": get_password_hash("09196479967"),
             "full_name": "علی توفان",
             "phone": "09196479967",
@@ -50,7 +50,7 @@ async def seed_database():
         {
             "id": str(uuid.uuid4()),
             "username": "agency",
-            "email": "agency@homez.com",
+            "email": "agency@emlak-alphabet.com",
             "password": get_password_hash("09196479967"),
             "full_name": "آژانس املاک",
             "phone": "09196479967",
@@ -74,7 +74,7 @@ async def seed_database():
         "name": "آژانس املاک هومز",
         "description": "بهترین آژانس املاک در شهر",
         "phone": "021-12345678",
-        "email": "info@homez.com",
+        "email": "info@emlak-alphabet.com",
         "address": "تهران، خیابان ولیعصر",
         "owner_id": users[2]["id"],
         "total_properties": 0,
