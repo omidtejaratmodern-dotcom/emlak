@@ -637,6 +637,206 @@ class PropertyTester:
         self.log_result("Field Structure Verification", True, f"All {len(fields)} fields have correct structure")
         return True
     
+    def test_property_status_published(self, token):
+        """Test that new properties are created with status='published'"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            property_data = {
+                "title": "ملک تست با وضعیت منتشر شده",
+                "description": "این ملک باید با وضعیت published ایجاد شود",
+                "property_type": "apartment",
+                "listing_type": "sale",
+                "price": 2000000,
+                "area": 120,
+                "bedrooms": 3,
+                "bathrooms": 2,
+                "parking": 1,
+                "city": "تهران",
+                "address": "آدرس تست",
+                "amenities": [],
+                "extra_fields": {}
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/properties",
+                json=property_data,
+                headers=headers
+            )
+            
+            if response.status_code in [200, 201]:
+                data = response.json()
+                status = data.get("status")
+                if status == "published":
+                    self.log_result("Property Status Published", True, f"Property created with status='published' as expected")
+                    return data.get("id"), data
+                else:
+                    self.log_result("Property Status Published", False, f"Expected status='published', got '{status}'")
+                    return None, None
+            else:
+                self.log_result("Property Status Published", False, f"Failed to create property: {response.status_code}", response.text)
+                return None, None
+                
+        except Exception as e:
+            self.log_result("Property Status Published", False, f"Error testing property status: {str(e)}")
+            return None, None
+    
+    def test_get_properties_status_all(self):
+        """Test GET /api/properties?status=all returns all properties"""
+        try:
+            response = self.session.get(f"{self.backend_url}/properties?status=all")
+            
+            if response.status_code == 200:
+                data = response.json()
+                properties = data.get("properties", [])
+                total = data.get("total", 0)
+                self.log_result("Get Properties Status All", True, f"Retrieved {len(properties)} properties with status=all (total: {total})")
+                return properties
+            else:
+                self.log_result("Get Properties Status All", False, f"Failed to get properties: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Get Properties Status All", False, f"Error getting properties with status=all: {str(e)}")
+            return None
+    
+    def test_get_properties_default_published(self):
+        """Test GET /api/properties (default) returns only published properties"""
+        try:
+            response = self.session.get(f"{self.backend_url}/properties")
+            
+            if response.status_code == 200:
+                data = response.json()
+                properties = data.get("properties", [])
+                total = data.get("total", 0)
+                
+                # Check if all returned properties have status='published'
+                non_published = [p for p in properties if p.get("status") != "published"]
+                
+                if not non_published:
+                    self.log_result("Get Properties Default Published", True, f"Retrieved {len(properties)} published properties (total: {total})")
+                else:
+                    self.log_result("Get Properties Default Published", False, f"Found {len(non_published)} non-published properties in default query")
+                
+                return properties
+            else:
+                self.log_result("Get Properties Default Published", False, f"Failed to get properties: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Get Properties Default Published", False, f"Error getting default properties: {str(e)}")
+            return None
+    
+    def test_create_lead(self, property_id):
+        """Test POST /api/leads - Create lead (Request Tour)"""
+        try:
+            lead_data = {
+                "property_id": property_id,
+                "name": "علی احمدی",
+                "email": "ali.ahmadi@example.com",
+                "phone": "09123456789",
+                "message": "سلام، می‌خواهم برای بازدید این ملک وقت بگیرم. لطفاً با من تماس بگیرید."
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/leads",
+                json=lead_data
+            )
+            
+            if response.status_code in [200, 201]:
+                data = response.json()
+                lead_id = data.get("id")
+                self.log_result("Create Lead", True, f"Lead created successfully with ID: {lead_id}")
+                return lead_id, data
+            else:
+                self.log_result("Create Lead", False, f"Failed to create lead: {response.status_code}", response.text)
+                return None, None
+                
+        except Exception as e:
+            self.log_result("Create Lead", False, f"Error creating lead: {str(e)}")
+            return None, None
+    
+    def test_add_to_favorites(self, token, property_id):
+        """Test POST /api/favorites - Add property to favorites"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.post(
+                f"{self.backend_url}/favorites?property_id={property_id}",
+                headers=headers
+            )
+            
+            if response.status_code in [200, 201]:
+                data = response.json()
+                self.log_result("Add to Favorites", True, f"Property added to favorites successfully")
+                return data
+            else:
+                self.log_result("Add to Favorites", False, f"Failed to add to favorites: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Add to Favorites", False, f"Error adding to favorites: {str(e)}")
+            return None
+    
+    def test_add_to_favorites_unauthorized(self, property_id):
+        """Test POST /api/favorites without authentication (should fail)"""
+        try:
+            response = self.session.post(f"{self.backend_url}/favorites?property_id={property_id}")
+            
+            if response.status_code in [401, 403]:
+                self.log_result("Add to Favorites Unauthorized", True, f"Correctly rejected unauthorized request ({response.status_code})")
+                return True
+            else:
+                self.log_result("Add to Favorites Unauthorized", False, f"Should reject unauthorized request but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Add to Favorites Unauthorized", False, f"Error testing unauthorized favorites: {str(e)}")
+            return False
+    
+    def run_phase1_tests(self):
+        """Run Phase 1 specific tests as requested in the review"""
+        print("🚀 Starting Phase 1 Backend API Tests...")
+        print("=" * 60)
+        
+        # Step 1: Register test users
+        print("\n📝 Step 1: User Registration")
+        self.agent_token, self.agent_id = self.register_test_user("agent")
+        self.regular_user_token, self.regular_user_id = self.register_test_user("user")
+        
+        if not self.agent_token or not self.regular_user_token:
+            print("❌ Cannot proceed without valid users")
+            return False
+        
+        # Test 1: Property Creation with Published Status
+        print("\n🏠 Test 1: Property Creation with Published Status")
+        property_id, property_data = self.test_property_status_published(self.agent_token)
+        
+        if not property_id:
+            print("❌ Cannot proceed without creating a property")
+            return False
+        
+        # Test 2: Get Properties with status='all'
+        print("\n📋 Test 2: Get Properties with status='all'")
+        all_properties = self.test_get_properties_status_all()
+        
+        # Test 3: Get Properties with default status (published only)
+        print("\n📋 Test 3: Get Properties with default status (published only)")
+        published_properties = self.test_get_properties_default_published()
+        
+        # Test 4: Create Lead (Request Tour)
+        print("\n📞 Test 4: Create Lead (Request Tour)")
+        lead_id, lead_data = self.test_create_lead(property_id)
+        
+        # Test 5: Add to Favorites (with authentication)
+        print("\n❤️ Test 5: Add to Favorites (Authenticated)")
+        favorite_data = self.test_add_to_favorites(self.regular_user_token, property_id)
+        
+        # Test 6: Add to Favorites (without authentication - should fail)
+        print("\n🔒 Test 6: Add to Favorites (Unauthorized)")
+        self.test_add_to_favorites_unauthorized(property_id)
+        
+        return True
+    
     def run_public_search_fields_test(self):
         """Run tests for public search fields endpoint"""
         print("🚀 Starting Public Search Fields API Tests...")
