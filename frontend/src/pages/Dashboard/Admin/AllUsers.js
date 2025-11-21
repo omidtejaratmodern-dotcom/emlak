@@ -156,6 +156,23 @@ const AllUsers = () => {
     }
   };
 
+  const handleResetPassword = async (userId) => {
+    if (!newPassword || newPassword.length < 6) {
+      toast.error('رمز عبور باید حداقل 6 کاراکتر باشد');
+      return;
+    }
+
+    try {
+      await resetUserPassword(userId, newPassword);
+      toast.success('رمز عبور با موفقیت تغییر کرد');
+      setShowPasswordReset(null);
+      setNewPassword('');
+    } catch (error) {
+      console.error('Failed to reset password:', error);
+      toast.error('خطا در تغییر رمز عبور');
+    }
+  };
+
   const getRoleBadge = (role) => {
     const configs = {
       admin: { label: 'مدیر', color: 'bg-red-100 text-red-800' },
