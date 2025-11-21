@@ -18,7 +18,7 @@ from datetime import datetime
 # Get backend URL from frontend .env
 BACKEND_URL = "https://realestate-admin-19.preview.emergentagent.com/api"
 
-class AdminSearchFieldsTester:
+class SearchFieldsTester:
     def __init__(self):
         self.backend_url = BACKEND_URL
         self.session = requests.Session()
