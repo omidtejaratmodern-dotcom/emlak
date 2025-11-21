@@ -29,6 +29,7 @@ async def seed_search_fields():
             "field_type": "text",
             "options": [],
             "is_active": True,
+            "use_in": "search",  # فقط در جستجو
             "order": 0
         },
         {
@@ -40,6 +41,7 @@ async def seed_search_fields():
                 {"label": "اجاره", "value": "rent"}
             ],
             "is_active": True,
+            "use_in": "search",  # فقط در جستجو (در فرم قبلاً وجود دارد)
             "order": 1
         },
         {
@@ -53,6 +55,7 @@ async def seed_search_fields():
                 {"label": "دفتر", "value": "office"}
             ],
             "is_active": True,
+            "use_in": "search",  # فقط در جستجو (در فرم قبلاً وجود دارد)
             "order": 2
         },
         {
@@ -61,6 +64,7 @@ async def seed_search_fields():
             "field_type": "text",
             "options": [],
             "is_active": True,
+            "use_in": "search",  # فقط در جستجو (در فرم قبلاً وجود دارد)
             "order": 3
         },
         {
@@ -74,6 +78,7 @@ async def seed_search_fields():
                 {"label": "4+", "value": "4"}
             ],
             "is_active": True,
+            "use_in": "search",  # فقط در جستجو (در فرم قبلاً وجود دارد)
             "order": 4
         },
         {
@@ -82,6 +87,7 @@ async def seed_search_fields():
             "field_type": "range",
             "options": [],
             "is_active": True,
+            "use_in": "search",  # فقط در جستجو (در فرم قبلاً وجود دارد)
             "order": 5
         }
     ]
