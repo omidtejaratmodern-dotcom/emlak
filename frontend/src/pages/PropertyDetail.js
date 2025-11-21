@@ -278,6 +278,22 @@ const PropertyDetail = () => {
                   </div>
                 </div>
               )}
+
+              {/* نقشه محدوده ملک */}
+              {property.latitude && property.longitude && (
+                <div className="mt-6">
+                  <h2 className="text-xl font-bold mb-3">
+                    <MapPin className="inline w-5 h-5 ml-2" />
+                    موقعیت ملک
+                  </h2>
+                  <MapDisplay
+                    position={{
+                      lat: property.latitude,
+                      lng: property.longitude
+                    }}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
