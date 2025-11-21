@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Backend API Test Suite for Admin Search Fields Management Endpoints
+Backend API Test Suite for Search Fields Endpoints
 Tests the following endpoints:
+- GET /api/search-fields (Get active search fields - public endpoint)
 - GET /api/admin/search-fields (Get all search fields)
 - POST /api/admin/search-fields (Create new search field)
 - PUT /api/admin/search-fields/{field_id} (Update search field)
