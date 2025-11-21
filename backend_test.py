@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
-Backend API Test Suite for Real Estate Platform
+Backend API Test Suite for Real Estate Platform - Phase 1 Testing
 Tests the following endpoints:
-- Property Creation: POST /api/properties
+- Property Creation: POST /api/properties (with published status)
+- Property Listing: GET /api/properties (with status filters)
+- Lead Creation: POST /api/leads (Request Tour functionality)
+- Favorites: POST /api/favorites (Add to favorites functionality)
 - Search Fields: GET /api/search-fields (Get active search fields - public endpoint)
 - Admin Search Fields: GET /api/admin/search-fields (Get all search fields)
 - POST /api/admin/search-fields (Create new search field)
