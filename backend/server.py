@@ -126,7 +126,10 @@ async def get_properties(
     search: Optional[str] = None,
     status: str = "published"
 ):
-    query = {"status": status}
+    # Handle status filter - 'all' means no status filter
+    query = {}
+    if status and status.lower() != "all":
+        query["status"] = status
     
     # Standard fields
     if listing_type:
