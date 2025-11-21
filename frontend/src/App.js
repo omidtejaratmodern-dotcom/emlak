@@ -91,6 +91,8 @@ function AppContent() {
                 <Route path="admin/saved-searches" element={<AllSavedSearches />} />
                 <Route path="admin/sms-settings" element={<SMSSettings />} />
                 <Route path="admin/properties" element={<AllProperties />} />
+                <Route path="admin/favorites" element={<AllFavorites />} />
+                <Route path="admin/reviews" element={<AllReviews />} />
               </Routes>
             </ProtectedRoute>
           }
