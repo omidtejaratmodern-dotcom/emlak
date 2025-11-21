@@ -76,6 +76,304 @@ class PropertyTester:
             self.log_result(f"{role.title()} User Registration", False, f"Registration error: {str(e)}")
             return None, None
     
+    def create_property(self, token, property_data):
+        """Create a new property"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.post(
+                f"{self.backend_url}/properties",
+                json=property_data,
+                headers=headers
+            )
+            
+            if response.status_code in [200, 201]:
+                data = response.json()
+                property_id = data.get("id")
+                self.log_result("Create Property", True, f"Property created successfully with ID: {property_id}")
+                return property_id, data
+            else:
+                self.log_result("Create Property", False, f"Failed to create property: {response.status_code}", response.text)
+                return None, None
+                
+        except Exception as e:
+            self.log_result("Create Property", False, f"Create property error: {str(e)}")
+            return None, None
+    
+    def verify_property_structure(self, property_data):
+        """Verify that property has all required fields"""
+        required_fields = [
+            "id", "title", "description", "property_type", "listing_type", 
+            "price", "area", "bedrooms", "bathrooms", "parking", "city", 
+            "address", "slug", "agent_id", "created_at", "updated_at"
+        ]
+        
+        missing_fields = [field for field in required_fields if field not in property_data]
+        
+        if not missing_fields:
+            self.log_result("Property Structure Verification", True, "Property has all required fields")
+            return True
+        else:
+            self.log_result("Property Structure Verification", False, f"Missing fields: {', '.join(missing_fields)}")
+            return False
+    
+    def verify_property_data_integrity(self, property_data, original_data):
+        """Verify that returned property data matches input data"""
+        checks = [
+            ("title", "آپارتمان تست"),
+            ("description", "توضیحات تست"),
+            ("property_type", "apartment"),
+            ("listing_type", "sale"),
+            ("price", 1000000),
+            ("area", 100),
+            ("bedrooms", 2),
+            ("bathrooms", 1),
+            ("parking", 1),
+            ("city", "تهران"),
+            ("address", "آدرس تست")
+        ]
+        
+        mismatches = []
+        for field, expected_value in checks:
+            actual_value = property_data.get(field)
+            if actual_value != expected_value:
+                mismatches.append(f"{field}: expected {expected_value}, got {actual_value}")
+        
+        if not mismatches:
+            self.log_result("Property Data Integrity", True, "All property data matches input")
+            return True
+        else:
+            self.log_result("Property Data Integrity", False, f"Data mismatches: {'; '.join(mismatches)}")
+            return False
+    
+    def test_property_creation_unauthorized(self):
+        """Test property creation without authentication"""
+        try:
+            property_data = {
+                "title": "آپارتمان تست",
+                "description": "توضیحات تست",
+                "property_type": "apartment",
+                "listing_type": "sale",
+                "price": 1000000,
+                "area": 100,
+                "bedrooms": 2,
+                "bathrooms": 1,
+                "parking": 1,
+                "city": "تهران",
+                "address": "آدرس تست",
+                "amenities": [],
+                "extra_fields": {}
+            }
+            
+            response = self.session.post(f"{self.backend_url}/properties", json=property_data)
+            
+            if response.status_code in [401, 403]:
+                self.log_result("Unauthorized Property Creation", True, f"Correctly rejected unauthorized request ({response.status_code})")
+                return True
+            else:
+                self.log_result("Unauthorized Property Creation", False, f"Should reject unauthorized request but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Unauthorized Property Creation", False, f"Error testing unauthorized access: {str(e)}")
+            return False
+    
+    def test_property_creation_regular_user(self, regular_token):
+        """Test property creation with regular user (should fail)"""
+        try:
+            headers = {"Authorization": f"Bearer {regular_token}"}
+            property_data = {
+                "title": "آپارتمان تست",
+                "description": "توضیحات تست",
+                "property_type": "apartment",
+                "listing_type": "sale",
+                "price": 1000000,
+                "area": 100,
+                "bedrooms": 2,
+                "bathrooms": 1,
+                "parking": 1,
+                "city": "تهران",
+                "address": "آدرس تست",
+                "amenities": [],
+                "extra_fields": {}
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/properties",
+                json=property_data,
+                headers=headers
+            )
+            
+            if response.status_code == 403:
+                self.log_result("Regular User Property Creation", True, "Correctly rejected regular user request (403)")
+                return True
+            else:
+                self.log_result("Regular User Property Creation", False, f"Should reject regular user but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Regular User Property Creation", False, f"Error testing regular user access: {str(e)}")
+            return False
+    
+    def run_property_creation_test(self):
+        """Run comprehensive property creation tests"""
+        print("🚀 Starting Property Creation API Tests...")
+        print("=" * 60)
+        
+        # Step 1: Register test users
+        print("\n📝 Step 1: User Registration")
+        self.agent_token, self.agent_id = self.register_test_user("agent")
+        self.admin_token, self.admin_id = self.register_test_user("admin")
+        self.regular_user_token, self.regular_user_id = self.register_test_user("user")
+        
+        if not self.agent_token or not self.admin_token or not self.regular_user_token:
+            print("❌ Cannot proceed without valid users")
+            return False
+        
+        # Step 2: Test unauthorized access
+        print("\n🔒 Step 2: Test Unauthorized Property Creation")
+        self.test_property_creation_unauthorized()
+        
+        # Step 3: Test regular user access (should fail)
+        print("\n🚫 Step 3: Test Regular User Property Creation")
+        self.test_property_creation_regular_user(self.regular_user_token)
+        
+        # Step 4: Test agent property creation
+        print("\n🏠 Step 4: Test Agent Property Creation")
+        agent_property_data = {
+            "title": "آپارتمان تست",
+            "description": "توضیحات تست",
+            "property_type": "apartment",
+            "listing_type": "sale",
+            "price": 1000000,
+            "area": 100,
+            "bedrooms": 2,
+            "bathrooms": 1,
+            "parking": 1,
+            "city": "تهران",
+            "address": "آدرس تست",
+            "amenities": [],
+            "extra_fields": {}
+        }
+        
+        agent_property_id, agent_property_response = self.create_property(self.agent_token, agent_property_data)
+        
+        if agent_property_response:
+            # Verify structure
+            self.verify_property_structure(agent_property_response)
+            
+            # Verify data integrity
+            self.verify_property_data_integrity(agent_property_response, agent_property_data)
+            
+            # Verify agent_id is set correctly
+            if agent_property_response.get("agent_id") == self.agent_id:
+                self.log_result("Agent ID Assignment", True, "Property correctly assigned to agent")
+            else:
+                self.log_result("Agent ID Assignment", False, f"Expected agent_id {self.agent_id}, got {agent_property_response.get('agent_id')}")
+            
+            # Verify slug is generated
+            if agent_property_response.get("slug"):
+                self.log_result("Slug Generation", True, f"Slug generated: {agent_property_response.get('slug')}")
+            else:
+                self.log_result("Slug Generation", False, "No slug generated")
+        
+        # Step 5: Test admin property creation
+        print("\n👑 Step 5: Test Admin Property Creation")
+        admin_property_data = {
+            "title": "ویلای لوکس ادمین",
+            "description": "ویلای لوکس برای تست ادمین",
+            "property_type": "villa",
+            "listing_type": "rent",
+            "price": 5000000,
+            "area": 250,
+            "bedrooms": 4,
+            "bathrooms": 3,
+            "parking": 2,
+            "city": "شیراز",
+            "address": "آدرس ویلا",
+            "amenities": ["استخر", "باغ"],
+            "extra_fields": {"has_pool": True, "garden_area": 100}
+        }
+        
+        admin_property_id, admin_property_response = self.create_property(self.admin_token, admin_property_data)
+        
+        if admin_property_response:
+            # Verify structure
+            self.verify_property_structure(admin_property_response)
+            
+            # Verify amenities are preserved
+            if admin_property_response.get("amenities") == ["استخر", "باغ"]:
+                self.log_result("Amenities Preservation", True, "Amenities correctly preserved")
+            else:
+                self.log_result("Amenities Preservation", False, f"Amenities mismatch: {admin_property_response.get('amenities')}")
+            
+            # Verify extra_fields are preserved
+            expected_extra = {"has_pool": True, "garden_area": 100}
+            if admin_property_response.get("extra_fields") == expected_extra:
+                self.log_result("Extra Fields Preservation", True, "Extra fields correctly preserved")
+            else:
+                self.log_result("Extra Fields Preservation", False, f"Extra fields mismatch: {admin_property_response.get('extra_fields')}")
+        
+        # Step 6: Test property creation with missing required fields
+        print("\n❌ Step 6: Test Property Creation with Missing Fields")
+        incomplete_property_data = {
+            "title": "آپارتمان ناقص",
+            "description": "توضیحات ناقص",
+            # Missing required fields like property_type, listing_type, etc.
+        }
+        
+        try:
+            headers = {"Authorization": f"Bearer {self.agent_token}"}
+            response = self.session.post(
+                f"{self.backend_url}/properties",
+                json=incomplete_property_data,
+                headers=headers
+            )
+            
+            if response.status_code == 422:  # Pydantic validation error
+                self.log_result("Missing Fields Validation", True, "Correctly rejected incomplete data (422)")
+            else:
+                self.log_result("Missing Fields Validation", False, f"Should reject incomplete data but got: {response.status_code}")
+                
+        except Exception as e:
+            self.log_result("Missing Fields Validation", False, f"Error testing incomplete data: {str(e)}")
+        
+        # Step 7: Test property creation with invalid data types
+        print("\n🔢 Step 7: Test Property Creation with Invalid Data Types")
+        invalid_property_data = {
+            "title": "آپارتمان تست",
+            "description": "توضیحات تست",
+            "property_type": "apartment",
+            "listing_type": "sale",
+            "price": "invalid_price",  # Should be number
+            "area": "invalid_area",    # Should be number
+            "bedrooms": "invalid_bedrooms",  # Should be number
+            "bathrooms": 1,
+            "parking": 1,
+            "city": "تهران",
+            "address": "آدرس تست",
+            "amenities": [],
+            "extra_fields": {}
+        }
+        
+        try:
+            headers = {"Authorization": f"Bearer {self.agent_token}"}
+            response = self.session.post(
+                f"{self.backend_url}/properties",
+                json=invalid_property_data,
+                headers=headers
+            )
+            
+            if response.status_code == 422:  # Pydantic validation error
+                self.log_result("Invalid Data Types Validation", True, "Correctly rejected invalid data types (422)")
+            else:
+                self.log_result("Invalid Data Types Validation", False, f"Should reject invalid data types but got: {response.status_code}")
+                
+        except Exception as e:
+            self.log_result("Invalid Data Types Validation", False, f"Error testing invalid data types: {str(e)}")
+        
+        return True
+    
     def get_search_fields(self, token):
         """Get all search fields"""
         try:
