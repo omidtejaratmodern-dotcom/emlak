@@ -111,8 +111,8 @@ const PropertyDetail = () => {
   const handleLeadSubmit = async (e) => {
     e.preventDefault();
     
-    if (!leadForm.name || !leadForm.email || !leadForm.phone) {
-      toast.error('لطفا تمام فیلدها را پر کنید');
+    if (!leadForm.name || !leadForm.phone) {
+      toast.error('لطفا نام و شماره تلفن را وارد کنید');
       return;
     }
 
