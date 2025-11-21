@@ -92,6 +92,7 @@ function AppContent() {
                 <Route path="admin/search-fields" element={<SearchFields />} />
                 <Route path="admin/saved-searches" element={<AllSavedSearches />} />
                 <Route path="admin/sms-settings" element={<SMSSettings />} />
+                <Route path="admin/map-settings" element={<MapSettings />} />
                 <Route path="admin/properties" element={<AllProperties />} />
                 <Route path="admin/favorites" element={<AllFavorites />} />
                 <Route path="admin/reviews" element={<AllReviews />} />
