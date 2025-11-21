@@ -309,30 +309,24 @@ const AddProperty = () => {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="latitude">عرض جغرافیایی</Label>
-                <Input
-                  id="latitude"
-                  type="number"
-                  step="any"
-                  value={formData.latitude}
-                  onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
-                  className="mt-1"
-                  placeholder="35.7219"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="longitude">طول جغرافیایی</Label>
-                <Input
-                  id="longitude"
-                  type="number"
-                  step="any"
-                  value={formData.longitude}
-                  onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
-                  className="mt-1"
-                  placeholder="51.3347"
+            {/* نقشه تعاملی برای انتخاب موقعیت */}
+            <div>
+              <Label>موقعیت روی نقشه</Label>
+              <div className="mt-2">
+                <MapPicker
+                  position={
+                    formData.latitude && formData.longitude
+                      ? { lat: parseFloat(formData.latitude), lng: parseFloat(formData.longitude) }
+                      : null
+                  }
+                  onPositionChange={(pos) => {
+                    setFormData({
+                      ...formData,
+                      latitude: pos.lat.toString(),
+                      longitude: pos.lng.toString()
+                    });
+                  }}
+                  showRadius={true}
                 />
               </div>
             </div>
