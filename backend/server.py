@@ -903,11 +903,14 @@ async def test_sms_settings(
     if not settings.get("test_phone_number"):
         raise HTTPException(status_code=400, detail="Test phone number not set")
     
+    # Check if KaveNegar is available
+    if not KAVENEGAR_AVAILABLE:
+        raise HTTPException(
+            status_code=500,
+            detail="KaveNegar library not installed. Run: pip install kavenegar"
+        )
+    
     try:
-        # Try to import and test KaveNegar
-        from kavenegar import KavenegarAPI
-        from kavenegar.exceptions import APIException, HTTPException as KavHTTPException
-        
         api = KavenegarAPI(settings["kavenegar_api_key"])
         
         # Send test message
@@ -937,12 +940,7 @@ async def test_sms_settings(
             "status": response[0].status if response else None
         }
         
-    except ImportError:
-        raise HTTPException(
-            status_code=500,
-            detail="KaveNegar library not installed. Run: pip install kavenegar"
-        )
-    except (APIException, KavHTTPException) as e:
+    except (KavenegarAPIException, KavenegarHTTPException) as e:
         # Update test status as failed
         await db.sms_settings.update_one(
             {"id": settings["id"]},
