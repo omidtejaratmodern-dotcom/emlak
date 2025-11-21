@@ -726,6 +726,155 @@ async def update_property_status_admin(
 async def delete_property_admin(
     property_id: str,
     current_user: dict = Depends(get_current_user)
+
+
+# ==================== ADMIN FAVORITES MANAGEMENT ====================
+
+@api_router.get("/admin/favorites")
+async def get_all_favorites_admin(
+    current_user: dict = Depends(get_current_user),
+    skip: int = 0,
+    limit: int = 100
+):
+    """Get all favorites from all users (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get all favorites
+    favorites = await db.favorites.find().skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    total = await db.favorites.count_documents({})
+    
+    # Enrich with user and property info
+    enriched_favorites = []
+    for fav in favorites:
+        user = await db.users.find_one({"id": fav["user_id"]}, {"username": 1, "email": 1})
+        property_doc = await db.properties.find_one({"id": fav["property_id"]}, {"title": 1, "slug": 1})
+        
+        fav_dict = {
+            **fav,
+            "user_info": {
+                "username": user.get("username", "Unknown") if user else "Unknown",
+                "email": user.get("email", "") if user else ""
+            },
+            "property_info": {
+                "title": property_doc.get("title", "Deleted Property") if property_doc else "Deleted Property",
+                "slug": property_doc.get("slug", "") if property_doc else ""
+            }
+        }
+        enriched_favorites.append(fav_dict)
+    
+    return {
+        "favorites": enriched_favorites,
+        "total": total,
+        "skip": skip,
+        "limit": limit
+    }
+
+@api_router.delete("/admin/favorites/{favorite_id}")
+async def delete_favorite_admin(
+    favorite_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete any user's favorite (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    favorite = await db.favorites.find_one({"id": favorite_id})
+    if not favorite:
+        raise HTTPException(status_code=404, detail="Favorite not found")
+    
+    await db.favorites.delete_one({"id": favorite_id})
+    return {"message": "Favorite deleted successfully"}
+
+# ==================== ADMIN REVIEWS MANAGEMENT ====================
+
+@api_router.get("/admin/reviews")
+async def get_all_reviews_admin(
+    current_user: dict = Depends(get_current_user),
+    skip: int = 0,
+    limit: int = 100,
+    status: Optional[str] = None
+):
+    """Get all reviews from all users (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    query = {}
+    if status:
+        query["status"] = status
+    
+    # Get all reviews
+    reviews = await db.reviews.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    total = await db.reviews.count_documents(query)
+    
+    # Enrich with user and property info
+    enriched_reviews = []
+    for review in reviews:
+        user = await db.users.find_one({"id": review["user_id"]}, {"username": 1, "email": 1})
+        property_doc = await db.properties.find_one({"id": review["property_id"]}, {"title": 1, "slug": 1})
+        
+        review_dict = {
+            **review,
+            "user_info": {
+                "username": user.get("username", "Unknown") if user else "Unknown",
+                "email": user.get("email", "") if user else ""
+            },
+            "property_info": {
+                "title": property_doc.get("title", "Deleted Property") if property_doc else "Deleted Property",
+                "slug": property_doc.get("slug", "") if property_doc else ""
+            }
+        }
+        enriched_reviews.append(review_dict)
+    
+    return {
+        "reviews": enriched_reviews,
+        "total": total,
+        "skip": skip,
+        "limit": limit
+    }
+
+@api_router.patch("/admin/reviews/{review_id}/status")
+async def update_review_status_admin(
+    review_id: str,
+    status: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update review status (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    valid_statuses = ["pending", "approved", "rejected"]
+    if status not in valid_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {valid_statuses}")
+    
+    review = await db.reviews.find_one({"id": review_id})
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    
+    await db.reviews.update_one(
+        {"id": review_id},
+        {"$set": {"status": status}}
+    )
+    
+    return {"message": f"Review status updated to {status}"}
+
+@api_router.delete("/admin/reviews/{review_id}")
+async def delete_review_admin(
+    review_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete any review (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    review = await db.reviews.find_one({"id": review_id})
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    
+    await db.reviews.delete_one({"id": review_id})
+    return {"message": "Review deleted successfully"}
+
+
 ):
     """Delete any property (admin only)"""
     if current_user.get("role") != "admin":
