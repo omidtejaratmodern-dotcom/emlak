@@ -183,10 +183,20 @@ const PropertyDetail = () => {
                   className="w-full h-[500px] object-cover"
                 />
                 <div className="absolute top-4 right-4 flex gap-2">
-                  <button className="bg-white p-3 rounded-full hover:bg-[#FF6B6B] hover:text-white transition-colors">
-                    <Heart className="w-5 h-5" />
+                  <button 
+                    onClick={handleToggleFavorite}
+                    className={`bg-white p-3 rounded-full transition-colors ${
+                      isFavorite 
+                        ? 'bg-[#FF6B6B] text-white' 
+                        : 'hover:bg-[#FF6B6B] hover:text-white'
+                    }`}
+                  >
+                    <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
                   </button>
-                  <button className="bg-white p-3 rounded-full hover:bg-[#FF6B6B] hover:text-white transition-colors">
+                  <button 
+                    onClick={handleShare}
+                    className="bg-white p-3 rounded-full hover:bg-[#FF6B6B] hover:text-white transition-colors"
+                  >
                     <Share2 className="w-5 h-5" />
                   </button>
                 </div>
