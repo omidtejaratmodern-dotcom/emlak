@@ -606,15 +606,75 @@ class SearchFieldsTester:
 
 def main():
     """Main test execution"""
-    print("🏠 Real Estate App - Admin Search Fields API Testing")
+    print("🏠 Real Estate App - Search Fields API Testing")
     print("Testing Backend URL:", BACKEND_URL)
     print()
     
-    tester = AdminSearchFieldsTester()
-    success = tester.run_comprehensive_test()
+    tester = SearchFieldsTester()
     
-    if success:
-        print("\n🎉 All tests passed! Admin Search Fields API is working correctly.")
+    # Run public search fields test first (as requested)
+    print("=" * 80)
+    print("🌐 PUBLIC SEARCH FIELDS ENDPOINT TESTING")
+    print("=" * 80)
+    
+    public_success = tester.run_public_search_fields_test()
+    
+    # Show public test summary
+    print("\n" + "=" * 60)
+    print("📊 PUBLIC SEARCH FIELDS TEST SUMMARY")
+    print("=" * 60)
+    
+    public_tests = [result for result in tester.test_results]
+    total_public_tests = len(public_tests)
+    passed_public_tests = sum(1 for result in public_tests if result["success"])
+    failed_public_tests = total_public_tests - passed_public_tests
+    
+    print(f"Total Public Tests: {total_public_tests}")
+    print(f"Passed: {passed_public_tests} ✅")
+    print(f"Failed: {failed_public_tests} ❌")
+    if total_public_tests > 0:
+        print(f"Success Rate: {(passed_public_tests/total_public_tests)*100:.1f}%")
+    
+    if failed_public_tests > 0:
+        print("\n❌ FAILED PUBLIC TESTS:")
+        for result in public_tests:
+            if not result["success"]:
+                print(f"  - {result['test']}: {result['message']}")
+    
+    # Ask if user wants to run admin tests too
+    print("\n" + "=" * 80)
+    print("🔧 ADMIN SEARCH FIELDS ENDPOINT TESTING")
+    print("=" * 80)
+    print("Note: Admin tests require user registration and authentication")
+    
+    # For automated testing, we'll run admin tests too
+    admin_success = tester.run_comprehensive_test()
+    
+    # Final summary
+    print("\n" + "=" * 80)
+    print("📊 FINAL TEST SUMMARY")
+    print("=" * 80)
+    
+    total_tests = len(tester.test_results)
+    passed_tests = sum(1 for result in tester.test_results if result["success"])
+    failed_tests = total_tests - passed_tests
+    
+    print(f"Total Tests: {total_tests}")
+    print(f"Passed: {passed_tests} ✅")
+    print(f"Failed: {failed_tests} ❌")
+    if total_tests > 0:
+        print(f"Success Rate: {(passed_tests/total_tests)*100:.1f}%")
+    
+    if failed_tests > 0:
+        print("\n❌ FAILED TESTS:")
+        for result in tester.test_results:
+            if not result["success"]:
+                print(f"  - {result['test']}: {result['message']}")
+    
+    overall_success = public_success and admin_success and failed_tests == 0
+    
+    if overall_success:
+        print("\n🎉 All tests passed! Search Fields API is working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
