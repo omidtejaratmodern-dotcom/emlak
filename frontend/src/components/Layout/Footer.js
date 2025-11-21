@@ -58,7 +58,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-slate-700 pt-8 text-center text-sm text-slate-400">
-          <p>© {new Date().getFullYear()} homez - کلیه حقوق محفوظ است</p>
+          <p>© {new Date().getFullYear()} Emlak Alphabet - کلیه حقوق محفوظ است</p>
         </div>
       </div>
     </footer>
