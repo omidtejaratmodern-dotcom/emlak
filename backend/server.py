@@ -1045,6 +1045,27 @@ async def delete_user_admin(
     
     return {"message": "User deleted successfully"}
 
+@api_router.post("/admin/users/{user_id}/reset-password")
+async def reset_user_password_admin(
+    user_id: str,
+    new_password: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Reset user password (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Hash new password
+    hashed_password = get_password_hash(new_password)
+    
+    await db.users.update_one({"id": user_id}, {"$set": {"password": hashed_password}})
+    
+    return {"message": "Password reset successfully"}
+
 # ==================== ADMIN SMS SETTINGS
 
 @api_router.get("/admin/saved-searches")
