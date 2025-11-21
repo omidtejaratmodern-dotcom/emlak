@@ -12,6 +12,7 @@ const Profile = () => {
     full_name: user?.full_name || '',
     email: user?.email || '',
     phone: user?.phone || '',
+    whatsapp_phone: user?.whatsapp_phone || '',
     username: user?.username || '',
   });
 
