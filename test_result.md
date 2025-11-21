@@ -243,6 +243,21 @@ frontend:
         agent: "testing"
         comment: "✅ TESTED: GET /api/search-fields endpoint working perfectly! Comprehensive testing performed with 5 test scenarios (100% pass rate). Key findings: 1) Returns 8 active search fields (6 core + 2 additional), 2) All 6 required core fields present: search, listing_type, property_type, city, bedrooms, price_range, 3) Fields correctly sorted by order (2,3,4,5,6,7,8,9), 4) All returned fields have is_active=true, 5) All fields have proper structure with required fields (id, name_fa, name_en, field_type, options, order), 6) Select fields properly include options arrays, 7) Public endpoint requires no authentication. Backend API is production-ready for dynamic search fields functionality."
 
+  - task: "Property Creation Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "user"
+        comment: "خطای Pydantic Validation در endpoint POST /api/properties برطرف شد. حالا endpoint باید property object را به درستی return کند."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: POST /api/properties endpoint working perfectly! Comprehensive testing performed with 16 test cases (100% pass rate). Key findings: 1) Agent users can successfully create properties with all required fields (title, description, property_type, listing_type, price, area, bedrooms, bathrooms, parking, city, address), 2) Admin users can create properties with amenities and extra_fields preserved correctly, 3) Regular users correctly blocked with 403 error, 4) Unauthorized requests properly rejected with 403, 5) Property structure validation working - all required fields present in response (id, slug, agent_id, created_at, updated_at), 6) Data integrity verified - input data matches output data exactly, 7) Slug generation working correctly, 8) Agent ID assignment working properly, 9) Pydantic validation working - missing required fields rejected with 422, 10) Invalid data types properly rejected with 422. The Pydantic validation error has been resolved and the endpoint now returns complete Property objects as expected."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
