@@ -2,18 +2,29 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
-import { getProperty } from '../lib/api';
+import { getProperty, addFavorite, removeFavorite, getFavorites, createLead } from '../lib/api';
 import { Bed, Bath, Car, Maximize, Heart, Share2, MapPin, Phone, Mail } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
+import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
 
 const PropertyDetail = () => {
   const { id } = useParams();
+  const { user } = useAuth();
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [leadForm, setLeadForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    message: ''
+  });
+  const [submittingLead, setSubmittingLead] = useState(false);
 
   useEffect(() => {
     fetchProperty();
