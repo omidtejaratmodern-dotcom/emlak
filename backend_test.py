@@ -1102,38 +1102,38 @@ class PropertyTester:
 
 def main():
     """Main test execution"""
-    print("🏠 Real Estate App - Property Creation API Testing")
+    print("🏠 Real Estate App - Phase 1 Backend API Testing")
     print("Testing Backend URL:", BACKEND_URL)
     print()
     
     tester = PropertyTester()
     
-    # Run property creation tests (as requested in the review)
+    # Run Phase 1 tests (as requested in the review)
     print("=" * 80)
-    print("🏠 PROPERTY CREATION ENDPOINT TESTING")
+    print("🚀 PHASE 1 BACKEND API TESTING")
     print("=" * 80)
     
-    property_success = tester.run_property_creation_test()
+    phase1_success = tester.run_phase1_tests()
     
-    # Show property test summary
+    # Show Phase 1 test summary
     print("\n" + "=" * 60)
-    print("📊 PROPERTY CREATION TEST SUMMARY")
+    print("📊 PHASE 1 TEST SUMMARY")
     print("=" * 60)
     
-    property_tests = [result for result in tester.test_results]
-    total_property_tests = len(property_tests)
-    passed_property_tests = sum(1 for result in property_tests if result["success"])
-    failed_property_tests = total_property_tests - passed_property_tests
+    phase1_tests = [result for result in tester.test_results]
+    total_phase1_tests = len(phase1_tests)
+    passed_phase1_tests = sum(1 for result in phase1_tests if result["success"])
+    failed_phase1_tests = total_phase1_tests - passed_phase1_tests
     
-    print(f"Total Property Tests: {total_property_tests}")
-    print(f"Passed: {passed_property_tests} ✅")
-    print(f"Failed: {failed_property_tests} ❌")
-    if total_property_tests > 0:
-        print(f"Success Rate: {(passed_property_tests/total_property_tests)*100:.1f}%")
+    print(f"Total Phase 1 Tests: {total_phase1_tests}")
+    print(f"Passed: {passed_phase1_tests} ✅")
+    print(f"Failed: {failed_phase1_tests} ❌")
+    if total_phase1_tests > 0:
+        print(f"Success Rate: {(passed_phase1_tests/total_phase1_tests)*100:.1f}%")
     
-    if failed_property_tests > 0:
-        print("\n❌ FAILED PROPERTY TESTS:")
-        for result in property_tests:
+    if failed_phase1_tests > 0:
+        print("\n❌ FAILED PHASE 1 TESTS:")
+        for result in phase1_tests:
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
@@ -1158,10 +1158,10 @@ def main():
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
-    overall_success = property_success and failed_tests == 0
+    overall_success = phase1_success and failed_tests == 0
     
     if overall_success:
-        print("\n🎉 All tests passed! Property Creation API is working correctly.")
+        print("\n🎉 All Phase 1 tests passed! Backend APIs are working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
