@@ -23,6 +23,7 @@ import AddProperty from './pages/Dashboard/AddProperty';
 import SearchFields from './pages/Dashboard/Admin/SearchFields';
 import AllSavedSearches from './pages/Dashboard/Admin/AllSavedSearches';
 import SMSSettings from './pages/Dashboard/Admin/SMSSettings';
+import MapSettings from './pages/Dashboard/Admin/MapSettings';
 import AllProperties from './pages/Dashboard/Admin/AllProperties';
 import AllFavorites from './pages/Dashboard/Admin/AllFavorites';
 import AllReviews from './pages/Dashboard/Admin/AllReviews';
