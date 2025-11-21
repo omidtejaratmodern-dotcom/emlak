@@ -9,6 +9,17 @@ from pathlib import Path
 from typing import List, Optional
 from datetime import datetime
 
+# Import KaveNegar for SMS functionality
+try:
+    from kavenegar import KavenegarAPI
+    from kavenegar.exceptions import APIException as KavenegarAPIException
+    from kavenegar.exceptions import HTTPException as KavenegarHTTPException
+    KAVENEGAR_AVAILABLE = True
+except ImportError:
+    KAVENEGAR_AVAILABLE = False
+    KavenegarAPIException = Exception
+    KavenegarHTTPException = Exception
+
 from models import *
 from auth import (
     get_password_hash, verify_password, create_access_token,
