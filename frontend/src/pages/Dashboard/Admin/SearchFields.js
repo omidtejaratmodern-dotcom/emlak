@@ -109,6 +109,7 @@ const SearchFields = () => {
     name_en: '',
     field_type: 'text',
     is_active: true,
+    use_in: 'both',
     options: []
   });
   
