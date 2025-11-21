@@ -84,6 +84,15 @@ export const updatePropertyAdmin = (id, data) => api.put(`/admin/properties/${id
 export const updatePropertyStatus = (id, status) => api.patch(`/admin/properties/${id}/status`, null, { params: { status } });
 export const deletePropertyAdmin = (id) => api.delete(`/admin/properties/${id}`);
 
+// Admin - Favorites Management
+export const getAllFavoritesAdmin = (params) => api.get('/admin/favorites', { params });
+export const deleteFavoriteAdmin = (id) => api.delete(`/admin/favorites/${id}`);
+
+// Admin - Reviews Management
+export const getAllReviewsAdmin = (params) => api.get('/admin/reviews', { params });
+export const updateReviewStatus = (id, status) => api.patch(`/admin/reviews/${id}/status`, null, { params: { status } });
+export const deleteReviewAdmin = (id) => api.delete(`/admin/reviews/${id}`);
+
 // Property Image Upload
 export const uploadPropertyImages = (formData) => api.post('/properties/upload-images', formData, {
   headers: { 'Content-Type': 'multipart/form-data' }
