@@ -888,6 +888,187 @@ async def delete_review_admin(
     return {"message": "Review deleted successfully"}
 
 
+# ==================== ADMIN USERS MANAGEMENT ====================
+
+@api_router.get("/admin/users")
+async def get_all_users_admin(
+    current_user: dict = Depends(get_current_user),
+    skip: int = 0,
+    limit: int = 100,
+    role: Optional[str] = None,
+    search: Optional[str] = None
+):
+    """Get all users (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    query = {}
+    if role:
+        query["role"] = role
+    if search:
+        query["$or"] = [
+            {"username": {"$regex": search, "$options": "i"}},
+            {"email": {"$regex": search, "$options": "i"}},
+            {"full_name": {"$regex": search, "$options": "i"}}
+        ]
+    
+    users = await db.users.find(query).skip(skip).limit(limit).sort("created_at", -1).to_list(limit)
+    total = await db.users.count_documents(query)
+    
+    # Remove password from response
+    users_list = [User(**user) for user in users]
+    
+    return {
+        "users": users_list,
+        "total": total,
+        "skip": skip,
+        "limit": limit
+    }
+
+@api_router.post("/admin/users", response_model=User)
+async def create_user_admin(
+    user_data: UserCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new user (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Check if username or email already exists
+    existing_user = await db.users.find_one({
+        "$or": [
+            {"username": user_data.username},
+            {"email": user_data.email}
+        ]
+    })
+    
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username or email already exists")
+    
+    # Hash password
+    hashed_password = get_password_hash(user_data.password)
+    
+    # Create user
+    user_dict = user_data.dict(exclude={"password"})
+    user_dict["password"] = hashed_password
+    
+    user_obj = User(**user_dict)
+    await db.users.insert_one(user_obj.dict())
+    
+    return user_obj
+
+@api_router.put("/admin/users/{user_id}", response_model=User)
+async def update_user_admin(
+    user_id: str,
+    user_data: UserBase,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update user (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Check if username/email already taken by another user
+    existing = await db.users.find_one({
+        "$or": [
+            {"username": user_data.username},
+            {"email": user_data.email}
+        ],
+        "id": {"$ne": user_id}
+    })
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="Username or email already taken")
+    
+    # Update user
+    user_dict = user_data.dict()
+    user_dict["id"] = user_id
+    user_dict["password"] = user["password"]  # Keep existing password
+    user_dict["created_at"] = user["created_at"]
+    user_dict["avatar"] = user.get("avatar")
+    user_dict["is_active"] = user.get("is_active", True)
+    user_dict["agency_id"] = user.get("agency_id")
+    
+    user_obj = User(**user_dict)
+    await db.users.update_one({"id": user_id}, {"$set": user_obj.dict()})
+    
+    return user_obj
+
+@api_router.patch("/admin/users/{user_id}/status")
+async def toggle_user_status_admin(
+    user_id: str,
+    is_active: bool,
+    current_user: dict = Depends(get_current_user)
+):
+    """Toggle user active status (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Don't allow disabling own account
+    if user_id == current_user["sub"]:
+        raise HTTPException(status_code=400, detail="Cannot disable your own account")
+    
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    await db.users.update_one({"id": user_id}, {"$set": {"is_active": is_active}})
+    
+    return {"message": f"User {'activated' if is_active else 'deactivated'} successfully"}
+
+@api_router.delete("/admin/users/{user_id}")
+async def delete_user_admin(
+    user_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete user (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Don't allow deleting own account
+    if user_id == current_user["sub"]:
+        raise HTTPException(status_code=400, detail="Cannot delete your own account")
+    
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Delete user
+    await db.users.delete_one({"id": user_id})
+    
+    # Optionally: Delete user's properties, favorites, etc.
+    # await db.properties.delete_many({"agent_id": user_id})
+    # await db.favorites.delete_many({"user_id": user_id})
+    
+    return {"message": "User deleted successfully"}
+
+@api_router.post("/admin/users/{user_id}/reset-password")
+async def reset_user_password_admin(
+    user_id: str,
+    new_password: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Reset user password (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Hash new password
+    hashed_password = get_password_hash(new_password)
+    
+    await db.users.update_one({"id": user_id}, {"$set": {"password": hashed_password}})
+    
+    return {"message": "Password reset successfully"}
+
+
+
+
 # ==================== ADMIN SAVED SEARCHES MANAGEMENT ====================
 
 @api_router.get("/admin/saved-searches")
