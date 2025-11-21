@@ -19,12 +19,14 @@ from datetime import datetime
 # Get backend URL from frontend .env
 BACKEND_URL = "https://realestate-admin-19.preview.emergentagent.com/api"
 
-class SearchFieldsTester:
+class PropertyTester:
     def __init__(self):
         self.backend_url = BACKEND_URL
         self.session = requests.Session()
         self.admin_token = None
         self.admin_id = None
+        self.agent_token = None
+        self.agent_id = None
         self.regular_user_token = None
         self.regular_user_id = None
         self.test_results = []
