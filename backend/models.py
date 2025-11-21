@@ -9,6 +9,7 @@ class UserBase(BaseModel):
     email: EmailStr
     full_name: Optional[str] = None
     phone: Optional[str] = None
+    whatsapp_phone: Optional[str] = None  # شماره واتساپ
     role: str = "user"  # user, agent, agency, admin
     language: str = "fa"  # fa, en, de
 
