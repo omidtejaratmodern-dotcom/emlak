@@ -17,7 +17,8 @@ import {
   BookmarkCheck,
   Smartphone,
   Building2,
-  Users
+  Users,
+  Map
 } from 'lucide-react';
 
 const DashboardLayout = ({ children }) => {
