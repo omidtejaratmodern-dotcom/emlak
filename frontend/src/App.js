@@ -94,6 +94,7 @@ function AppContent() {
                 <Route path="admin/properties" element={<AllProperties />} />
                 <Route path="admin/favorites" element={<AllFavorites />} />
                 <Route path="admin/reviews" element={<AllReviews />} />
+                <Route path="admin/users" element={<AllUsers />} />
               </Routes>
             </ProtectedRoute>
           }
