@@ -726,7 +726,20 @@ async def update_property_status_admin(
 async def delete_property_admin(
     property_id: str,
     current_user: dict = Depends(get_current_user)
-
+):
+    """Delete any property (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Check if property exists
+    property_doc = await db.properties.find_one({"id": property_id})
+    if not property_doc:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Delete property
+    await db.properties.delete_one({"id": property_id})
+    
+    return {"message": "Property deleted successfully", "property_id": property_id}
 
 # ==================== ADMIN FAVORITES MANAGEMENT ====================
 
