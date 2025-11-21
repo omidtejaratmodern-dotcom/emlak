@@ -239,6 +239,108 @@ class SearchFieldsTester:
         except Exception as e:
             self.log_result("Unauthorized Access Test", False, f"Unauthorized access test error: {str(e)}")
     
+    def get_active_search_fields(self):
+        """Get active search fields (public endpoint)"""
+        try:
+            response = self.session.get(f"{self.backend_url}/search-fields")
+            
+            if response.status_code == 200:
+                data = response.json()
+                count = len(data) if isinstance(data, list) else 0
+                self.log_result("Get Active Search Fields", True, f"Retrieved {count} active search fields")
+                return data
+            else:
+                self.log_result("Get Active Search Fields", False, f"Failed to get active search fields: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Get Active Search Fields", False, f"Get active search fields error: {str(e)}")
+            return None
+    
+    def verify_default_fields(self, fields):
+        """Verify that default fields are present and correct"""
+        if not fields:
+            self.log_result("Default Fields Verification", False, "No fields returned")
+            return False
+        
+        # Expected default fields
+        expected_fields = ["search", "listing_type", "property_type", "city", "bedrooms", "price_range"]
+        
+        # Get field names from response
+        field_names = [field.get("name_en") for field in fields if field.get("name_en")]
+        
+        # Check if all expected fields are present
+        missing_fields = [field for field in expected_fields if field not in field_names]
+        extra_fields = [field for field in field_names if field not in expected_fields]
+        
+        if not missing_fields and len(field_names) == len(expected_fields):
+            self.log_result("Default Fields Verification", True, f"All 6 default fields present: {', '.join(expected_fields)}")
+            return True
+        else:
+            error_msg = []
+            if missing_fields:
+                error_msg.append(f"Missing: {', '.join(missing_fields)}")
+            if extra_fields:
+                error_msg.append(f"Extra: {', '.join(extra_fields)}")
+            if len(field_names) != len(expected_fields):
+                error_msg.append(f"Expected 6 fields, got {len(field_names)}")
+            
+            self.log_result("Default Fields Verification", False, "; ".join(error_msg))
+            return False
+    
+    def verify_fields_sorted_by_order(self, fields):
+        """Verify that fields are sorted by order"""
+        if not fields:
+            self.log_result("Fields Order Verification", False, "No fields to verify")
+            return False
+        
+        orders = [field.get("order", 0) for field in fields]
+        is_sorted = orders == sorted(orders)
+        
+        if is_sorted:
+            self.log_result("Fields Order Verification", True, f"Fields correctly sorted by order: {orders}")
+        else:
+            self.log_result("Fields Order Verification", False, f"Fields not sorted by order. Got: {orders}, Expected: {sorted(orders)}")
+        
+        return is_sorted
+    
+    def verify_all_fields_active(self, fields):
+        """Verify that all returned fields have is_active=true"""
+        if not fields:
+            self.log_result("Active Fields Verification", False, "No fields to verify")
+            return False
+        
+        inactive_fields = [field.get("name_en") for field in fields if not field.get("is_active", False)]
+        
+        if not inactive_fields:
+            self.log_result("Active Fields Verification", True, f"All {len(fields)} fields are active")
+            return True
+        else:
+            self.log_result("Active Fields Verification", False, f"Found inactive fields: {', '.join(inactive_fields)}")
+            return False
+    
+    def verify_field_structure(self, fields):
+        """Verify that each field has required structure"""
+        if not fields:
+            self.log_result("Field Structure Verification", False, "No fields to verify")
+            return False
+        
+        required_fields = ["id", "name_fa", "name_en", "field_type", "order", "is_active"]
+        
+        for i, field in enumerate(fields):
+            missing_fields = [req_field for req_field in required_fields if req_field not in field]
+            if missing_fields:
+                self.log_result("Field Structure Verification", False, f"Field {i+1} missing: {', '.join(missing_fields)}")
+                return False
+            
+            # Check if select fields have options
+            if field.get("field_type") == "select" and "options" not in field:
+                self.log_result("Field Structure Verification", False, f"Select field '{field.get('name_en')}' missing options")
+                return False
+        
+        self.log_result("Field Structure Verification", True, f"All {len(fields)} fields have correct structure")
+        return True
+    
     def run_comprehensive_test(self):
         """Run comprehensive admin search fields API tests"""
         print("🚀 Starting Admin Search Fields API Tests...")
