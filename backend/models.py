@@ -196,6 +196,7 @@ class SearchFieldBase(BaseModel):
     options: List[SearchFieldOption] = []  # برای select
     is_active: bool = True
     order: int = 0
+    use_in: str = "both"  # search, form, both - مشخص می‌کند فیلد در کجا نمایش داده شود
 
 class SearchFieldCreate(SearchFieldBase):
     pass
