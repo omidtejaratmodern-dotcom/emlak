@@ -341,6 +341,37 @@ class SearchFieldsTester:
         self.log_result("Field Structure Verification", True, f"All {len(fields)} fields have correct structure")
         return True
     
+    def run_public_search_fields_test(self):
+        """Run tests for public search fields endpoint"""
+        print("🚀 Starting Public Search Fields API Tests...")
+        print("=" * 60)
+        
+        # Test 1: Get active search fields (public endpoint)
+        print("\n📋 Test 1: Get Active Search Fields (Public Endpoint)")
+        active_fields = self.get_active_search_fields()
+        
+        if active_fields is None:
+            print("❌ Cannot proceed without being able to get active search fields")
+            return False
+        
+        # Test 2: Verify default fields are present
+        print("\n🔍 Test 2: Verify Default Fields")
+        self.verify_default_fields(active_fields)
+        
+        # Test 3: Verify fields are sorted by order
+        print("\n📊 Test 3: Verify Fields Order")
+        self.verify_fields_sorted_by_order(active_fields)
+        
+        # Test 4: Verify all fields are active
+        print("\n✅ Test 4: Verify All Fields Active")
+        self.verify_all_fields_active(active_fields)
+        
+        # Test 5: Verify field structure
+        print("\n🏗️ Test 5: Verify Field Structure")
+        self.verify_field_structure(active_fields)
+        
+        return True
+    
     def run_comprehensive_test(self):
         """Run comprehensive admin search fields API tests"""
         print("🚀 Starting Admin Search Fields API Tests...")
