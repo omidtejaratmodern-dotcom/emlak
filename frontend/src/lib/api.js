@@ -93,6 +93,14 @@ export const getAllReviewsAdmin = (params) => api.get('/admin/reviews', { params
 export const updateReviewStatus = (id, status) => api.patch(`/admin/reviews/${id}/status`, null, { params: { status } });
 export const deleteReviewAdmin = (id) => api.delete(`/admin/reviews/${id}`);
 
+// Admin - Users Management
+export const getAllUsersAdmin = (params) => api.get('/admin/users', { params });
+export const createUserAdmin = (data) => api.post('/admin/users', data);
+export const updateUserAdmin = (id, data) => api.put(`/admin/users/${id}`, data);
+export const toggleUserStatus = (id, isActive) => api.patch(`/admin/users/${id}/status`, null, { params: { is_active: isActive } });
+export const deleteUserAdmin = (id) => api.delete(`/admin/users/${id}`);
+export const resetUserPassword = (id, newPassword) => api.post(`/admin/users/${id}/reset-password`, null, { params: { new_password: newPassword } });
+
 // Property Image Upload
 export const uploadPropertyImages = (formData) => api.post('/properties/upload-images', formData, {
   headers: { 'Content-Type': 'multipart/form-data' }
