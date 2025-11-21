@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "پیاده‌سازی کامل قابلیت 'ذخیره جستجو' برای کاربران. این شامل ایجاد API endpoint در backend، اتصال دکمه در صفحه Properties، و امکان حذف و مشاهده جستجوهای ذخیره شده در داشبورد کاربر است."
+user_problem_statement: "رفع مشکلات صفحه 'افزودن ملک': 1) حذف فیلد 'جستجو' که فقط باید در صفحه Properties باشد 2) حذف فیلدهای تکراری مثل شهر، نوع ملک، تعداد اتاق که در بخش‌های دیگر فرم وجود دارند."
 
 backend:
   - task: "Create Saved Search Endpoint"
