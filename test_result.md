@@ -312,6 +312,66 @@ frontend:
         agent: "testing"
         comment: "✅ TESTED: Property status filtering working perfectly! Comprehensive Phase 1 testing performed with 8 test scenarios (100% pass rate). Key findings: 1) Property Creation with Published Status: New properties correctly created with status='published' by default, 2) GET /api/properties?status=all: Successfully returns all properties (19 total including different statuses), 3) GET /api/properties (default): Correctly returns only published properties (16 out of 19), filtering out non-published ones, 4) Create Lead (Request Tour): POST /api/leads working perfectly with realistic Persian data (علی احمدی, phone, email, message), 5) Add to Favorites (Authenticated): POST /api/favorites correctly adds properties to user favorites with proper authentication, 6) Add to Favorites (Unauthorized): Properly rejects unauthorized requests with 403 error. All Phase 1 changes are working correctly - property status filtering, leads creation, and favorites functionality are production-ready."
 
+  - task: "Map Settings API - Public Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "فاز 2 کامل شده: نقشه تعاملی با Leaflet اضافه شد و API های Map Settings ایجاد شدند"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: GET /api/map-settings endpoint working perfectly! Public endpoint returns all required fields (default_map, neshan_enabled, default_center_lat, default_center_lng, default_zoom) with correct default values for Tehran coordinates (35.6892, 51.3890) and zoom level 13. API is production-ready for frontend map integration."
+
+  - task: "Admin Map Settings Management"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "فاز 2 کامل شده: API های Admin Map Settings ایجاد شدند برای مدیریت تنظیمات نقشه"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Admin Map Settings APIs working perfectly! Comprehensive testing performed: 1) GET /api/admin/map-settings correctly returns complete settings with all fields including id, timestamps, 2) PUT /api/admin/map-settings successfully updates settings with test data (default_map: neshan, neshan_enabled: true, neshan_api_key: test_key_123), 3) Authentication working correctly - unauthorized requests rejected with 403, non-admin users blocked with 403, 4) All admin-only access controls functioning properly. Backend API is production-ready for admin map settings management."
+
+  - task: "Search Fields with use_in System"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "فاز 2 کامل شده: سیستم use_in به SearchField اضافه شد"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Search Fields with use_in system working perfectly! GET /api/search-fields endpoint returns 8 active fields, all containing the use_in field with valid values (search/form/both). Current field distribution: hevan(search), search(search), listing_type(search), property_type(search), city(search), bedrooms(search), segae(search), price_range(search). All use_in values are valid and the system is production-ready for frontend form/search differentiation."
+
+  - task: "Properties Status Filter Verification"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "فاز 2: بررسی مجدد عملکرد فیلتر status در Properties endpoint"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Properties status filter working perfectly in Phase 2! GET /api/properties?status=all returns 19 total properties with correct status distribution: published: 16, pending: 3. Status filtering logic is working correctly and all properties are accessible when status=all parameter is used. API is production-ready."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
