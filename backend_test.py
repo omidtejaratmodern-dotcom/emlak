@@ -1389,38 +1389,38 @@ class PropertyTester:
 
 def main():
     """Main test execution"""
-    print("🏠 Real Estate App - Phase 1 Backend API Testing")
+    print("🏠 Real Estate App - Phase 2 Backend API Testing")
     print("Testing Backend URL:", BACKEND_URL)
     print()
     
     tester = PropertyTester()
     
-    # Run Phase 1 tests (as requested in the review)
+    # Run Phase 2 tests (as requested in the review)
     print("=" * 80)
-    print("🚀 PHASE 1 BACKEND API TESTING")
+    print("🚀 PHASE 2 BACKEND API TESTING")
     print("=" * 80)
     
-    phase1_success = tester.run_phase1_tests()
+    phase2_success = tester.run_phase2_tests()
     
-    # Show Phase 1 test summary
+    # Show Phase 2 test summary
     print("\n" + "=" * 60)
-    print("📊 PHASE 1 TEST SUMMARY")
+    print("📊 PHASE 2 TEST SUMMARY")
     print("=" * 60)
     
-    phase1_tests = [result for result in tester.test_results]
-    total_phase1_tests = len(phase1_tests)
-    passed_phase1_tests = sum(1 for result in phase1_tests if result["success"])
-    failed_phase1_tests = total_phase1_tests - passed_phase1_tests
+    phase2_tests = [result for result in tester.test_results]
+    total_phase2_tests = len(phase2_tests)
+    passed_phase2_tests = sum(1 for result in phase2_tests if result["success"])
+    failed_phase2_tests = total_phase2_tests - passed_phase2_tests
     
-    print(f"Total Phase 1 Tests: {total_phase1_tests}")
-    print(f"Passed: {passed_phase1_tests} ✅")
-    print(f"Failed: {failed_phase1_tests} ❌")
-    if total_phase1_tests > 0:
-        print(f"Success Rate: {(passed_phase1_tests/total_phase1_tests)*100:.1f}%")
+    print(f"Total Phase 2 Tests: {total_phase2_tests}")
+    print(f"Passed: {passed_phase2_tests} ✅")
+    print(f"Failed: {failed_phase2_tests} ❌")
+    if total_phase2_tests > 0:
+        print(f"Success Rate: {(passed_phase2_tests/total_phase2_tests)*100:.1f}%")
     
-    if failed_phase1_tests > 0:
-        print("\n❌ FAILED PHASE 1 TESTS:")
-        for result in phase1_tests:
+    if failed_phase2_tests > 0:
+        print("\n❌ FAILED PHASE 2 TESTS:")
+        for result in phase2_tests:
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
@@ -1445,10 +1445,10 @@ def main():
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
-    overall_success = phase1_success and failed_tests == 0
+    overall_success = phase2_success and failed_tests == 0
     
     if overall_success:
-        print("\n🎉 All Phase 1 tests passed! Backend APIs are working correctly.")
+        print("\n🎉 All Phase 2 tests passed! Backend APIs are working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
