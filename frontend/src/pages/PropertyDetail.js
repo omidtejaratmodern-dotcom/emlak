@@ -23,7 +23,9 @@ const PropertyDetail = () => {
     name: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
+    viewing_date: '',
+    viewing_time: ''
   });
   const [submittingLead, setSubmittingLead] = useState(false);
 
