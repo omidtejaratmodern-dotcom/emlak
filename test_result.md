@@ -266,7 +266,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Public Search Fields Endpoint"
+    - "Property Creation Endpoint"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
