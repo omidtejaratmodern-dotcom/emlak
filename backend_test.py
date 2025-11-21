@@ -799,6 +799,243 @@ class PropertyTester:
             self.log_result("Add to Favorites Unauthorized", False, f"Error testing unauthorized favorites: {str(e)}")
             return False
     
+    # ==================== PHASE 2 TESTS: MAP SETTINGS API ====================
+    
+    def test_get_public_map_settings(self):
+        """Test GET /api/map-settings - Get default map settings (public endpoint)"""
+        try:
+            response = self.session.get(f"{self.backend_url}/map-settings")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify required fields are present
+                required_fields = ["default_map", "neshan_enabled", "default_center_lat", "default_center_lng", "default_zoom"]
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if not missing_fields:
+                    self.log_result("Get Public Map Settings", True, f"Retrieved map settings successfully with all required fields")
+                    
+                    # Verify default values
+                    if (data.get("default_center_lat") == 35.6892 and 
+                        data.get("default_center_lng") == 51.3890 and
+                        data.get("default_zoom") == 13):
+                        self.log_result("Map Settings Default Values", True, "Default Tehran coordinates and zoom level correct")
+                    else:
+                        self.log_result("Map Settings Default Values", False, f"Default values incorrect: lat={data.get('default_center_lat')}, lng={data.get('default_center_lng')}, zoom={data.get('default_zoom')}")
+                    
+                    return data
+                else:
+                    self.log_result("Get Public Map Settings", False, f"Missing required fields: {', '.join(missing_fields)}")
+                    return None
+            else:
+                self.log_result("Get Public Map Settings", False, f"Failed to get map settings: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Get Public Map Settings", False, f"Error getting public map settings: {str(e)}")
+            return None
+    
+    def test_get_admin_map_settings(self, admin_token):
+        """Test GET /api/admin/map-settings - Get admin map settings (with authentication)"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            response = self.session.get(f"{self.backend_url}/admin/map-settings", headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify required fields are present (admin should see all fields including API keys)
+                required_fields = ["id", "default_map", "neshan_enabled", "default_center_lat", "default_center_lng", "default_zoom", "created_at", "updated_at"]
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if not missing_fields:
+                    self.log_result("Get Admin Map Settings", True, f"Retrieved admin map settings successfully with all required fields")
+                    return data
+                else:
+                    self.log_result("Get Admin Map Settings", False, f"Missing required fields: {', '.join(missing_fields)}")
+                    return None
+            else:
+                self.log_result("Get Admin Map Settings", False, f"Failed to get admin map settings: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Get Admin Map Settings", False, f"Error getting admin map settings: {str(e)}")
+            return None
+    
+    def test_update_admin_map_settings(self, admin_token):
+        """Test PUT /api/admin/map-settings - Update map settings (admin only)"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            # Test data as specified in the review request
+            update_data = {
+                "default_map": "neshan",
+                "neshan_enabled": True,
+                "neshan_api_key": "test_key_123",
+                "default_center_lat": 35.6892,
+                "default_center_lng": 51.3890,
+                "default_zoom": 13
+            }
+            
+            response = self.session.put(
+                f"{self.backend_url}/admin/map-settings",
+                json=update_data,
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify the update was successful
+                if (data.get("default_map") == "neshan" and 
+                    data.get("neshan_enabled") == True and
+                    data.get("neshan_api_key") == "test_key_123"):
+                    self.log_result("Update Admin Map Settings", True, "Map settings updated successfully with correct values")
+                    return data
+                else:
+                    self.log_result("Update Admin Map Settings", False, f"Update values incorrect: default_map={data.get('default_map')}, neshan_enabled={data.get('neshan_enabled')}")
+                    return None
+            else:
+                self.log_result("Update Admin Map Settings", False, f"Failed to update map settings: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Update Admin Map Settings", False, f"Error updating admin map settings: {str(e)}")
+            return None
+    
+    def test_admin_map_settings_unauthorized(self):
+        """Test admin map settings endpoints without authentication"""
+        try:
+            # Test GET without token
+            response = self.session.get(f"{self.backend_url}/admin/map-settings")
+            
+            if response.status_code in [401, 403]:
+                self.log_result("Admin Map Settings Unauthorized (GET)", True, f"Correctly rejected unauthenticated request ({response.status_code})")
+            else:
+                self.log_result("Admin Map Settings Unauthorized (GET)", False, f"Should reject unauthenticated request but got: {response.status_code}")
+            
+            # Test PUT without token
+            update_data = {"default_map": "neshan"}
+            response = self.session.put(f"{self.backend_url}/admin/map-settings", json=update_data)
+            
+            if response.status_code in [401, 403]:
+                self.log_result("Admin Map Settings Unauthorized (PUT)", True, f"Correctly rejected unauthenticated request ({response.status_code})")
+            else:
+                self.log_result("Admin Map Settings Unauthorized (PUT)", False, f"Should reject unauthenticated request but got: {response.status_code}")
+                
+        except Exception as e:
+            self.log_result("Admin Map Settings Unauthorized", False, f"Error testing unauthorized map settings access: {str(e)}")
+    
+    def test_admin_map_settings_non_admin(self, regular_token):
+        """Test admin map settings endpoints with non-admin user"""
+        try:
+            headers = {"Authorization": f"Bearer {regular_token}"}
+            
+            # Test GET with non-admin token
+            response = self.session.get(f"{self.backend_url}/admin/map-settings", headers=headers)
+            
+            if response.status_code == 403:
+                self.log_result("Admin Map Settings Non-Admin (GET)", True, "Correctly rejected non-admin request (403)")
+            else:
+                self.log_result("Admin Map Settings Non-Admin (GET)", False, f"Should reject non-admin request but got: {response.status_code}")
+            
+            # Test PUT with non-admin token
+            update_data = {"default_map": "neshan"}
+            response = self.session.put(f"{self.backend_url}/admin/map-settings", json=update_data, headers=headers)
+            
+            if response.status_code == 403:
+                self.log_result("Admin Map Settings Non-Admin (PUT)", True, "Correctly rejected non-admin request (403)")
+            else:
+                self.log_result("Admin Map Settings Non-Admin (PUT)", False, f"Should reject non-admin request but got: {response.status_code}")
+                
+        except Exception as e:
+            self.log_result("Admin Map Settings Non-Admin", False, f"Error testing non-admin map settings access: {str(e)}")
+    
+    # ==================== PHASE 2 TESTS: SEARCH FIELDS WITH USE_IN ====================
+    
+    def test_search_fields_with_use_in(self):
+        """Test GET /api/search-fields - Verify all fields have use_in field"""
+        try:
+            response = self.session.get(f"{self.backend_url}/search-fields")
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                if not data:
+                    self.log_result("Search Fields with use_in", False, "No search fields returned")
+                    return None
+                
+                # Check if all fields have use_in
+                fields_without_use_in = []
+                fields_with_use_in = []
+                
+                for field in data:
+                    field_name = field.get("name_en", "unknown")
+                    if "use_in" not in field:
+                        fields_without_use_in.append(field_name)
+                    else:
+                        fields_with_use_in.append(f"{field_name}({field['use_in']})")
+                
+                if not fields_without_use_in:
+                    self.log_result("Search Fields with use_in", True, f"All {len(data)} fields have use_in field: {', '.join(fields_with_use_in)}")
+                    
+                    # Verify use_in values are valid
+                    valid_use_in_values = ["search", "form", "both"]
+                    invalid_use_in = []
+                    
+                    for field in data:
+                        use_in_value = field.get("use_in")
+                        if use_in_value not in valid_use_in_values:
+                            invalid_use_in.append(f"{field.get('name_en')}({use_in_value})")
+                    
+                    if not invalid_use_in:
+                        self.log_result("Search Fields use_in Values", True, f"All use_in values are valid (search/form/both)")
+                    else:
+                        self.log_result("Search Fields use_in Values", False, f"Invalid use_in values: {', '.join(invalid_use_in)}")
+                    
+                    return data
+                else:
+                    self.log_result("Search Fields with use_in", False, f"Fields missing use_in: {', '.join(fields_without_use_in)}")
+                    return None
+            else:
+                self.log_result("Search Fields with use_in", False, f"Failed to get search fields: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Search Fields with use_in", False, f"Error getting search fields with use_in: {str(e)}")
+            return None
+    
+    # ==================== PHASE 2 TESTS: PROPERTIES STATUS FILTER ====================
+    
+    def test_properties_status_all_phase2(self):
+        """Test GET /api/properties?status=all - Phase 2 verification"""
+        try:
+            response = self.session.get(f"{self.backend_url}/properties?status=all")
+            
+            if response.status_code == 200:
+                data = response.json()
+                properties = data.get("properties", [])
+                total = data.get("total", 0)
+                
+                # Get status distribution
+                status_counts = {}
+                for prop in properties:
+                    status = prop.get("status", "unknown")
+                    status_counts[status] = status_counts.get(status, 0) + 1
+                
+                status_summary = ", ".join([f"{status}: {count}" for status, count in status_counts.items()])
+                
+                self.log_result("Properties Status All (Phase 2)", True, f"Retrieved {len(properties)} properties with status=all (total: {total}). Status distribution: {status_summary}")
+                return properties
+            else:
+                self.log_result("Properties Status All (Phase 2)", False, f"Failed to get properties: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Properties Status All (Phase 2)", False, f"Error getting properties with status=all: {str(e)}")
+            return None
+    
     def run_phase1_tests(self):
         """Run Phase 1 specific tests as requested in the review"""
         print("🚀 Starting Phase 1 Backend API Tests...")
