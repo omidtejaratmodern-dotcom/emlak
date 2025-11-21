@@ -19,8 +19,6 @@ const AllUsers = () => {
   const [total, setTotal] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
-  const [showPasswordReset, setShowPasswordReset] = useState(null);
-  const [newPassword, setNewPassword] = useState('');
   const [filters, setFilters] = useState({
     role: '',
     search: ''
