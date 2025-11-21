@@ -297,7 +297,7 @@ const SearchFields = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-3 gap-4 mb-4">
               <div>
                 <label className="block text-sm font-semibold mb-2">نوع فیلد *</label>
                 <Select 
@@ -313,6 +313,23 @@ const SearchFields = () => {
                     <SelectItem value="select">انتخابی (Select)</SelectItem>
                     <SelectItem value="checkbox">چک‌باکس (Checkbox)</SelectItem>
                     <SelectItem value="range">محدوده (Range)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">استفاده در</label>
+                <Select 
+                  value={formData.use_in} 
+                  onValueChange={(val) => setFormData({ ...formData, use_in: val })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="both">جستجو و فرم (هر دو)</SelectItem>
+                    <SelectItem value="search">فقط جستجو</SelectItem>
+                    <SelectItem value="form">فقط فرم افزودن ملک</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
