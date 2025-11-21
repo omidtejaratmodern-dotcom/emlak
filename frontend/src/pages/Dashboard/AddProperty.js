@@ -362,6 +362,14 @@ const AddProperty = () => {
               values={formData.extra_fields}
               onChange={handleDynamicFieldChange}
               mode="form"
+              excludeFields={[
+                'search',         // فیلد جستجو فقط در صفحه Properties لازم است
+                'city',           // شهر در بخش موقعیت وجود دارد
+                'listing_type',   // نوع آگهی در بخش اطلاعات اصلی وجود دارد
+                'property_type',  // نوع ملک در بخش اطلاعات اصلی وجود دارد
+                'bedrooms',       // تعداد اتاق در بخش جزئیات وجود دارد
+                'price_range'     // قیمت در بخش جزئیات وجود دارد
+              ]}
             />
           </div>
 
