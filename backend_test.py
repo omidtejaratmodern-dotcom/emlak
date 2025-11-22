@@ -914,6 +914,214 @@ class PropertyTester:
             self.log_result("Remove Favorites Unauthorized", False, f"Error testing unauthorized remove favorites: {str(e)}")
             return False
     
+    # ==================== PROPERTY DELETION TESTS ====================
+    
+    def test_delete_property_by_owner(self, token, property_id):
+        """Test DELETE /api/properties/{property_id} by property owner"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.delete(
+                f"{self.backend_url}/properties/{property_id}",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                message = data.get("message", "")
+                self.log_result("Delete Property by Owner", True, f"Property deleted successfully: {message}")
+                return True
+            else:
+                self.log_result("Delete Property by Owner", False, f"Failed to delete property: {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_result("Delete Property by Owner", False, f"Error deleting property: {str(e)}")
+            return False
+    
+    def test_delete_property_by_different_user(self, token, property_id):
+        """Test DELETE /api/properties/{property_id} by different user (should fail with 403)"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.delete(
+                f"{self.backend_url}/properties/{property_id}",
+                headers=headers
+            )
+            
+            if response.status_code == 403:
+                self.log_result("Delete Property by Different User", True, "Correctly rejected unauthorized deletion (403)")
+                return True
+            else:
+                self.log_result("Delete Property by Different User", False, f"Should reject unauthorized deletion but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Delete Property by Different User", False, f"Error testing unauthorized deletion: {str(e)}")
+            return False
+    
+    def test_delete_property_by_admin(self, admin_token, property_id):
+        """Test DELETE /api/properties/{property_id} by admin (should succeed)"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            response = self.session.delete(
+                f"{self.backend_url}/properties/{property_id}",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                message = data.get("message", "")
+                self.log_result("Delete Property by Admin", True, f"Admin successfully deleted property: {message}")
+                return True
+            else:
+                self.log_result("Delete Property by Admin", False, f"Admin failed to delete property: {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_result("Delete Property by Admin", False, f"Error with admin deletion: {str(e)}")
+            return False
+    
+    def test_get_deleted_property(self, property_id):
+        """Test GET /api/properties/{property_id} for deleted property (should return 404)"""
+        try:
+            response = self.session.get(f"{self.backend_url}/properties/{property_id}")
+            
+            if response.status_code == 404:
+                self.log_result("Get Deleted Property", True, "Correctly returned 404 for deleted property")
+                return True
+            else:
+                self.log_result("Get Deleted Property", False, f"Should return 404 for deleted property but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Get Deleted Property", False, f"Error checking deleted property: {str(e)}")
+            return False
+    
+    def test_delete_nonexistent_property(self, token):
+        """Test DELETE /api/properties/{property_id} for non-existent property (should return 404)"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            fake_property_id = f"nonexistent_{uuid.uuid4().hex[:8]}"
+            
+            response = self.session.delete(
+                f"{self.backend_url}/properties/{fake_property_id}",
+                headers=headers
+            )
+            
+            if response.status_code == 404:
+                self.log_result("Delete Nonexistent Property", True, "Correctly returned 404 for non-existent property")
+                return True
+            else:
+                self.log_result("Delete Nonexistent Property", False, f"Should return 404 for non-existent property but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Delete Nonexistent Property", False, f"Error testing non-existent property deletion: {str(e)}")
+            return False
+    
+    def test_delete_property_unauthorized(self, property_id):
+        """Test DELETE /api/properties/{property_id} without authentication (should fail)"""
+        try:
+            response = self.session.delete(f"{self.backend_url}/properties/{property_id}")
+            
+            if response.status_code in [401, 403]:
+                self.log_result("Delete Property Unauthorized", True, f"Correctly rejected unauthenticated deletion ({response.status_code})")
+                return True
+            else:
+                self.log_result("Delete Property Unauthorized", False, f"Should reject unauthenticated deletion but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Delete Property Unauthorized", False, f"Error testing unauthorized deletion: {str(e)}")
+            return False
+    
+    def run_comprehensive_property_deletion_tests(self):
+        """Run comprehensive property deletion tests as requested in Persian"""
+        print("🚀 Starting Comprehensive Property Deletion Tests...")
+        print("=" * 60)
+        
+        # Step 1: Register test users
+        print("\n📝 Step 1: User Registration")
+        self.agent_token, self.agent_id = self.register_test_user("agent")
+        self.admin_token, self.admin_id = self.register_test_user("admin")
+        user2_token, user2_id = self.register_test_user("agent")  # Second agent for cross-user test
+        
+        if not self.agent_token or not self.admin_token or not user2_token:
+            print("❌ Cannot proceed without valid users")
+            return False
+        
+        # Test 1: ایجاد یک ملک تست
+        print("\n🏠 Test 1: ایجاد یک ملک تست")
+        property_data = {
+            "title": "ملک تست برای حذف",
+            "description": "این ملک برای تست حذف است",
+            "property_type": "apartment",
+            "listing_type": "sale",
+            "price": 1000000,
+            "area": 100,
+            "bedrooms": 2,
+            "bathrooms": 1,
+            "parking": 1,
+            "city": "تهران",
+            "address": "آدرس تست",
+            "amenities": [],
+            "extra_fields": {}
+        }
+        
+        test_property_id, test_property_data = self.create_property(self.agent_token, property_data)
+        
+        if not test_property_id:
+            print("❌ Cannot proceed without creating a test property")
+            return False
+        
+        # Test 2: حذف ملک توسط صاحب آن
+        print("\n🗑️ Test 2: حذف ملک توسط صاحب آن")
+        deletion_success = self.test_delete_property_by_owner(self.agent_token, test_property_id)
+        
+        # Test 3: بررسی که ملک حذف شده
+        if deletion_success:
+            print("\n🔍 Test 3: بررسی که ملک حذف شده")
+            self.test_get_deleted_property(test_property_id)
+        
+        # Create another property for cross-user deletion test
+        print("\n🏠 Creating Second Property for Cross-User Test")
+        user1_property_id, _ = self.create_property(self.agent_token, {
+            **property_data,
+            "title": "ملک تست برای حذف توسط کاربر دیگر"
+        })
+        
+        if user1_property_id:
+            # Test 4: حذف ملک توسط کاربر دیگر (نباید بتواند)
+            print("\n🚫 Test 4: حذف ملک توسط کاربر دیگر (نباید بتواند)")
+            self.test_delete_property_by_different_user(user2_token, user1_property_id)
+            
+            # Test 5: حذف ملک توسط admin
+            print("\n👑 Test 5: حذف ملک توسط admin")
+            admin_deletion_success = self.test_delete_property_by_admin(self.admin_token, user1_property_id)
+            
+            # Verify admin deletion worked
+            if admin_deletion_success:
+                print("\n🔍 Verifying Admin Deletion")
+                self.test_get_deleted_property(user1_property_id)
+        
+        # Additional Tests
+        print("\n❌ Additional Test: Delete Non-existent Property")
+        self.test_delete_nonexistent_property(self.agent_token)
+        
+        print("\n🔒 Additional Test: Delete Property Without Authentication")
+        # Create one more property for unauthorized test
+        unauthorized_test_property_id, _ = self.create_property(self.agent_token, {
+            **property_data,
+            "title": "ملک تست برای حذف بدون احراز هویت"
+        })
+        
+        if unauthorized_test_property_id:
+            self.test_delete_property_unauthorized(unauthorized_test_property_id)
+        
+        return True
+
     # ==================== LOGIN & USER CREATION TESTS ====================
     
     def test_admin_create_agent_user(self, admin_token):
