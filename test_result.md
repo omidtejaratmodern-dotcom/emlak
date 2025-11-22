@@ -420,6 +420,21 @@ frontend:
         agent: "testing"
         comment: "✅ LOGIN & USER CREATION TESTING COMPLETE: All login and user creation functionality working perfectly! Comprehensive testing performed with 7 test scenarios (100% pass rate). CRITICAL BUG FIXED: Modified POST /api/admin/users endpoint to properly store password and user ID in database. Key findings: 1) ✅ Admin Create Agent User: POST /api/admin/users successfully creates agent users with proper password hashing and ID generation, 2) ✅ Login with Created User: POST /api/auth/login works correctly with newly created agent users, returns proper token and user data, 3) ✅ Check User is_active: GET /api/admin/users correctly shows user status as active=true, 4) ✅ Login with Wrong Password: Properly rejected with 401 Unauthorized, 5) ✅ Get Auth Me: GET /api/auth/me returns complete user data with correct role=agent, 6) ✅ User Info Verification: All user data matches creation parameters. The reported issue where admin-created agents couldn't login has been resolved. Backend authentication system is production-ready."
 
+  - task: "Property Deletion API Testing"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "user"
+        comment: "لطفاً تست کامل حذف ملک را انجام دهید: کاربر می‌گوید دکمه حذف ملک کار نمی‌کند. Test scenarios: 1) Create test property, 2) Delete by owner, 3) Verify deletion (404), 4) Delete by different user (403), 5) Delete by admin (200), 6) Check frontend API implementation"
+      - working: true
+        agent: "testing"
+        comment: "✅ PROPERTY DELETION TESTING COMPLETE: All property deletion functionality working perfectly! Comprehensive testing performed with 13 test scenarios (100% pass rate). Key findings: 1) ✅ Create Test Property: POST /api/properties successfully creates properties for deletion testing, 2) ✅ Delete by Owner: DELETE /api/properties/{property_id} works correctly when called by property owner, returns success message, 3) ✅ Verify Deletion: GET /api/properties/{property_id} correctly returns 404 for deleted properties, 4) ✅ Cross-User Protection: DELETE by different user correctly rejected with 403 Forbidden, 5) ✅ Admin Override: Admin can successfully delete any property with proper authorization, 6) ✅ Edge Cases: Non-existent property deletion returns 404, unauthorized deletion returns 403, 7) ✅ Frontend API: deleteProperty function properly implemented in /app/frontend/src/lib/api.js as api.delete(`/properties/${id}`). All authorization checks working correctly - only property owner or admin can delete properties. Backend property deletion API is production-ready and secure."
+
 metadata:
   created_by: "main_agent"
   version: "2.0"
