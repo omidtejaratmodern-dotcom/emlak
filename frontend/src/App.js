@@ -14,6 +14,7 @@ import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import Dashboard from './pages/Dashboard';
 import MyProperties from './pages/Dashboard/MyProperties';
+import EditProperty from './pages/Dashboard/EditProperty';
 import Favorites from './pages/Dashboard/Favorites';
 import Messages from './pages/Dashboard/Messages';
 import Reviews from './pages/Dashboard/Reviews';
