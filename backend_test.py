@@ -1869,10 +1869,10 @@ def main():
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
-    overall_success = favorites_success and failed_tests == 0
+    overall_success = login_success and failed_tests == 0
     
     if overall_success:
-        print("\n🎉 All Favorites API tests passed! Backend APIs are working correctly.")
+        print("\n🎉 All Login & User Creation tests passed! Backend APIs are working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
