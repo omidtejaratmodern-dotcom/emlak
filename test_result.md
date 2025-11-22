@@ -443,10 +443,12 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Property Deletion API Testing"
-  stuck_tasks: []
-  test_all: false
-  test_priority: "high_first"
+    - "Comprehensive Website Testing"
+    - "Backend Services Infrastructure"
+  stuck_tasks:
+    - "Backend Services Not Running - Critical Infrastructure Issue"
+  test_all: true
+  test_priority: "critical_first"
 
 agent_communication:
   - agent: "main"
