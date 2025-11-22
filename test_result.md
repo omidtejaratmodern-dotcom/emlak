@@ -428,7 +428,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Comprehensive Favorites API Testing"
+    - "Login and User Creation API Testing"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
