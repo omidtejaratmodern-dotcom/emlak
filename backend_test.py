@@ -798,6 +798,208 @@ class PropertyTester:
         except Exception as e:
             self.log_result("Add to Favorites Unauthorized", False, f"Error testing unauthorized favorites: {str(e)}")
             return False
+
+    # ==================== COMPREHENSIVE FAVORITES API TESTS ====================
+    
+    def test_get_favorites(self, token):
+        """Test GET /api/favorites - Get user's favorites"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.get(
+                f"{self.backend_url}/favorites",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                properties = data.get("properties", [])
+                total = data.get("total", 0)
+                self.log_result("Get Favorites", True, f"Retrieved {len(properties)} favorite properties (total: {total})")
+                return properties
+            else:
+                self.log_result("Get Favorites", False, f"Failed to get favorites: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Get Favorites", False, f"Error getting favorites: {str(e)}")
+            return None
+    
+    def test_remove_from_favorites(self, token, property_id):
+        """Test DELETE /api/favorites/{property_id} - Remove property from favorites"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.delete(
+                f"{self.backend_url}/favorites/{property_id}",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.log_result("Remove from Favorites", True, f"Property removed from favorites successfully")
+                return data
+            else:
+                self.log_result("Remove from Favorites", False, f"Failed to remove from favorites: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Remove from Favorites", False, f"Error removing from favorites: {str(e)}")
+            return None
+    
+    def test_add_duplicate_favorite(self, token, property_id):
+        """Test adding the same property to favorites twice (should handle duplicates)"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            # First addition
+            response1 = self.session.post(
+                f"{self.backend_url}/favorites?property_id={property_id}",
+                headers=headers
+            )
+            
+            # Second addition (duplicate)
+            response2 = self.session.post(
+                f"{self.backend_url}/favorites?property_id={property_id}",
+                headers=headers
+            )
+            
+            if response1.status_code in [200, 201] and response2.status_code == 400:
+                self.log_result("Add Duplicate Favorite", True, f"First addition successful, duplicate correctly rejected with 400")
+                return True
+            elif response1.status_code in [200, 201] and response2.status_code in [200, 201]:
+                self.log_result("Add Duplicate Favorite", False, f"Duplicate addition should be rejected but was accepted")
+                return False
+            else:
+                self.log_result("Add Duplicate Favorite", False, f"First addition failed: {response1.status_code}, Second: {response2.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Add Duplicate Favorite", False, f"Error testing duplicate favorites: {str(e)}")
+            return False
+    
+    def test_get_favorites_unauthorized(self):
+        """Test GET /api/favorites without authentication (should fail)"""
+        try:
+            response = self.session.get(f"{self.backend_url}/favorites")
+            
+            if response.status_code in [401, 403]:
+                self.log_result("Get Favorites Unauthorized", True, f"Correctly rejected unauthorized request ({response.status_code})")
+                return True
+            else:
+                self.log_result("Get Favorites Unauthorized", False, f"Should reject unauthorized request but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Get Favorites Unauthorized", False, f"Error testing unauthorized get favorites: {str(e)}")
+            return False
+    
+    def test_remove_favorites_unauthorized(self, property_id):
+        """Test DELETE /api/favorites/{property_id} without authentication (should fail)"""
+        try:
+            response = self.session.delete(f"{self.backend_url}/favorites/{property_id}")
+            
+            if response.status_code in [401, 403]:
+                self.log_result("Remove Favorites Unauthorized", True, f"Correctly rejected unauthorized request ({response.status_code})")
+                return True
+            else:
+                self.log_result("Remove Favorites Unauthorized", False, f"Should reject unauthorized request but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Remove Favorites Unauthorized", False, f"Error testing unauthorized remove favorites: {str(e)}")
+            return False
+    
+    def run_comprehensive_favorites_tests(self):
+        """Run comprehensive favorites API tests as requested in the review"""
+        print("🚀 Starting Comprehensive Favorites API Tests...")
+        print("=" * 60)
+        
+        # Step 1: Register test users
+        print("\n📝 Step 1: User Registration")
+        self.regular_user_token, self.regular_user_id = self.register_test_user("user")
+        self.agent_token, self.agent_id = self.register_test_user("agent")
+        
+        if not self.regular_user_token or not self.agent_token:
+            print("❌ Cannot proceed without valid users")
+            return False
+        
+        # Step 2: Create a test property
+        print("\n🏠 Step 2: Create Test Property")
+        property_data = {
+            "title": "آپارتمان تست برای علاقه‌مندی",
+            "description": "این ملک برای تست API علاقه‌مندی ایجاد شده",
+            "property_type": "apartment",
+            "listing_type": "sale",
+            "price": 1500000,
+            "area": 85,
+            "bedrooms": 2,
+            "bathrooms": 1,
+            "parking": 1,
+            "city": "تهران",
+            "address": "آدرس تست",
+            "amenities": [],
+            "extra_fields": {}
+        }
+        
+        test_property_id, _ = self.create_property(self.agent_token, property_data)
+        
+        if not test_property_id:
+            print("❌ Cannot proceed without creating a test property")
+            return False
+        
+        # Test 1: Add to Favorites (با authentication)
+        print("\n❤️ Test 1: Add to Favorites (با authentication)")
+        favorite_result = self.test_add_to_favorites(self.regular_user_token, test_property_id)
+        
+        # Test 2: Get Favorites (با authentication)
+        print("\n📋 Test 2: Get Favorites (با authentication)")
+        favorites_list = self.test_get_favorites(self.regular_user_token)
+        
+        # Verify the added property is in favorites
+        if favorites_list and any(prop.get("id") == test_property_id for prop in favorites_list):
+            self.log_result("Verify Property in Favorites", True, f"Added property found in favorites list")
+        elif favorites_list is not None:
+            self.log_result("Verify Property in Favorites", False, f"Added property not found in favorites list")
+        
+        # Test 3: Remove from Favorites (با authentication)
+        print("\n💔 Test 3: Remove from Favorites (با authentication)")
+        remove_result = self.test_remove_from_favorites(self.regular_user_token, test_property_id)
+        
+        # Verify the property is removed from favorites
+        if remove_result:
+            updated_favorites = self.test_get_favorites(self.regular_user_token)
+            if updated_favorites is not None and not any(prop.get("id") == test_property_id for prop in updated_favorites):
+                self.log_result("Verify Property Removed from Favorites", True, f"Property successfully removed from favorites")
+            else:
+                self.log_result("Verify Property Removed from Favorites", False, f"Property still in favorites after removal")
+        
+        # Test 4: Add Favorite Without Auth
+        print("\n🔒 Test 4: Add Favorite Without Auth")
+        self.test_add_to_favorites_unauthorized(test_property_id)
+        
+        # Test 5: Get Favorites Without Auth
+        print("\n🔒 Test 5: Get Favorites Without Auth")
+        self.test_get_favorites_unauthorized()
+        
+        # Test 6: Remove Favorites Without Auth
+        print("\n🔒 Test 6: Remove Favorites Without Auth")
+        self.test_remove_favorites_unauthorized(test_property_id)
+        
+        # Test 7: Duplicate Favorite
+        print("\n🔄 Test 7: Duplicate Favorite")
+        self.test_add_duplicate_favorite(self.regular_user_token, test_property_id)
+        
+        # Test 8: Get Properties Endpoint
+        print("\n🏠 Test 8: Get Properties Endpoint")
+        properties_result = self.test_get_properties_status_all()
+        
+        if properties_result:
+            self.log_result("Get Properties Endpoint", True, f"Properties endpoint working correctly, returned {len(properties_result)} properties")
+        else:
+            self.log_result("Get Properties Endpoint", False, "Properties endpoint failed")
+        
+        return True
     
     # ==================== PHASE 2 TESTS: MAP SETTINGS API ====================
     
