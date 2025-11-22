@@ -2021,38 +2021,38 @@ class PropertyTester:
 
 def main():
     """Main test execution"""
-    print("🏠 Real Estate App - Login & User Creation Testing")
+    print("🏠 Real Estate App - Property Deletion Testing")
     print("Testing Backend URL:", BACKEND_URL)
     print()
     
     tester = PropertyTester()
     
-    # Run Login & User Creation tests (as requested in the review)
+    # Run Property Deletion tests (as requested in the review)
     print("=" * 80)
-    print("🚀 LOGIN & USER CREATION TESTING")
+    print("🚀 PROPERTY DELETION TESTING")
     print("=" * 80)
     
-    login_success = tester.run_login_user_creation_tests()
+    deletion_success = tester.run_comprehensive_property_deletion_tests()
     
     # Show test summary
     print("\n" + "=" * 60)
-    print("📊 LOGIN & USER CREATION TEST SUMMARY")
+    print("📊 PROPERTY DELETION TEST SUMMARY")
     print("=" * 60)
     
-    login_tests = [result for result in tester.test_results]
-    total_login_tests = len(login_tests)
-    passed_login_tests = sum(1 for result in login_tests if result["success"])
-    failed_login_tests = total_login_tests - passed_login_tests
+    deletion_tests = [result for result in tester.test_results]
+    total_deletion_tests = len(deletion_tests)
+    passed_deletion_tests = sum(1 for result in deletion_tests if result["success"])
+    failed_deletion_tests = total_deletion_tests - passed_deletion_tests
     
-    print(f"Total Login & User Creation Tests: {total_login_tests}")
-    print(f"Passed: {passed_login_tests} ✅")
-    print(f"Failed: {failed_login_tests} ❌")
-    if total_login_tests > 0:
-        print(f"Success Rate: {(passed_login_tests/total_login_tests)*100:.1f}%")
+    print(f"Total Property Deletion Tests: {total_deletion_tests}")
+    print(f"Passed: {passed_deletion_tests} ✅")
+    print(f"Failed: {failed_deletion_tests} ❌")
+    if total_deletion_tests > 0:
+        print(f"Success Rate: {(passed_deletion_tests/total_deletion_tests)*100:.1f}%")
     
-    if failed_login_tests > 0:
-        print("\n❌ FAILED LOGIN & USER CREATION TESTS:")
-        for result in login_tests:
+    if failed_deletion_tests > 0:
+        print("\n❌ FAILED PROPERTY DELETION TESTS:")
+        for result in deletion_tests:
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
@@ -2077,10 +2077,10 @@ def main():
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
-    overall_success = login_success and failed_tests == 0
+    overall_success = deletion_success and failed_tests == 0
     
     if overall_success:
-        print("\n🎉 All Login & User Creation tests passed! Backend APIs are working correctly.")
+        print("\n🎉 All Property Deletion tests passed! Backend APIs are working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
