@@ -956,11 +956,11 @@ async def create_user_admin(
     hashed_password = get_password_hash(user_data.password)
     
     # Create user
-    user_dict = user_data.dict(exclude={"password"})
+    user_dict = user_data.dict()
     user_dict["password"] = hashed_password
     
     user_obj = User(**user_dict)
-    await db.users.insert_one(user_obj.dict())
+    await db.users.insert_one(user_dict)  # Insert the dict with password, not the User object
     
     return user_obj
 
