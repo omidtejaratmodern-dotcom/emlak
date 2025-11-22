@@ -171,7 +171,14 @@ const Properties = () => {
             ) : properties.length > 0 ? (
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 {properties.map((property) => (
-                  <PropertyCard key={property.id} property={property} />
+                  <PropertyCard 
+                    key={property.id} 
+                    property={property}
+                    onFavoriteChange={(propertyId, isFavorite) => {
+                      // Optional: Update local state if needed
+                      console.log(`Property ${propertyId} favorite status changed to ${isFavorite}`);
+                    }}
+                  />
                 ))}
               </div>
             ) : (
