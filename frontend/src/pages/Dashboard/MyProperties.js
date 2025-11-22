@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
-import { getProperties } from '../../lib/api';
+import { getProperties, deleteProperty } from '../../lib/api';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { useAuth } from '../../context/AuthContext';
+import { toast } from 'sonner';
 
 const MyProperties = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(null);
 
   useEffect(() => {
     fetchProperties();
@@ -25,8 +28,32 @@ const MyProperties = () => {
       setProperties(userProperties);
     } catch (error) {
       console.error('Failed to fetch properties:', error);
+      toast.error('خطا در دریافت املاک');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleEdit = (propertyId) => {
+    navigate(`/dashboard/edit-property/${propertyId}`);
+  };
+
+  const handleDelete = async (propertyId) => {
+    if (!window.confirm('آیا از حذف این ملک مطمئن هستید؟')) {
+      return;
+    }
+
+    setDeleting(propertyId);
+    try {
+      await deleteProperty(propertyId);
+      toast.success('ملک با موفقیت حذف شد');
+      // Remove from local state
+      setProperties(properties.filter(p => p.id !== propertyId));
+    } catch (error) {
+      console.error('Failed to delete property:', error);
+      toast.error('خطا در حذف ملک');
+    } finally {
+      setDeleting(null);
     }
   };
 
