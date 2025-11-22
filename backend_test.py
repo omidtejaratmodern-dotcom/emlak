@@ -914,6 +914,224 @@ class PropertyTester:
             self.log_result("Remove Favorites Unauthorized", False, f"Error testing unauthorized remove favorites: {str(e)}")
             return False
     
+    # ==================== LOGIN & USER CREATION TESTS ====================
+    
+    def test_admin_create_agent_user(self, admin_token):
+        """Test 1: Create agent user by admin - POST /api/admin/users"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            # Create unique test data
+            unique_id = uuid.uuid4().hex[:8]
+            user_data = {
+                "username": f"test_agent_{unique_id}",
+                "email": f"agent{unique_id}@test.com",
+                "password": "password123",
+                "full_name": "Agent Test",
+                "role": "agent",
+                "phone": "09123456789",
+                "language": "fa"
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/admin/users",
+                json=user_data,
+                headers=headers
+            )
+            
+            if response.status_code in [200, 201]:
+                data = response.json()
+                user_id = data.get("id")
+                username = data.get("username")
+                role = data.get("role")
+                is_active = data.get("is_active", True)
+                
+                self.log_result("Admin Create Agent User", True, f"Agent user created successfully - ID: {user_id}, Username: {username}, Role: {role}, Active: {is_active}")
+                return user_data, data
+            else:
+                self.log_result("Admin Create Agent User", False, f"Failed to create agent user: {response.status_code}", response.text)
+                return None, None
+                
+        except Exception as e:
+            self.log_result("Admin Create Agent User", False, f"Error creating agent user: {str(e)}")
+            return None, None
+    
+    def test_login_with_created_user(self, username, password):
+        """Test 2: Login with newly created user - POST /api/auth/login"""
+        try:
+            login_data = {
+                "username": username,
+                "password": password
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/auth/login",
+                json=login_data
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                token = data.get("access_token")
+                user_data = data.get("user", {})
+                user_id = user_data.get("id")
+                user_role = user_data.get("role")
+                
+                self.log_result("Login with Created User", True, f"Login successful - Token received, User ID: {user_id}, Role: {user_role}")
+                return token, user_data
+            else:
+                self.log_result("Login with Created User", False, f"Login failed: {response.status_code}", response.text)
+                return None, None
+                
+        except Exception as e:
+            self.log_result("Login with Created User", False, f"Error during login: {str(e)}")
+            return None, None
+    
+    def test_check_user_is_active(self, admin_token, username):
+        """Test 3: Check is_active status - GET /api/admin/users"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            # Get users with search filter
+            response = self.session.get(
+                f"{self.backend_url}/admin/users?search={username}",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                users = data.get("users", [])
+                
+                # Find the specific user
+                target_user = None
+                for user in users:
+                    if user.get("username") == username:
+                        target_user = user
+                        break
+                
+                if target_user:
+                    is_active = target_user.get("is_active", False)
+                    user_id = target_user.get("id")
+                    role = target_user.get("role")
+                    
+                    self.log_result("Check User is_active", True, f"User found - ID: {user_id}, Username: {username}, Role: {role}, is_active: {is_active}")
+                    return target_user
+                else:
+                    self.log_result("Check User is_active", False, f"User {username} not found in admin users list")
+                    return None
+            else:
+                self.log_result("Check User is_active", False, f"Failed to get users: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Check User is_active", False, f"Error checking user status: {str(e)}")
+            return None
+    
+    def test_login_with_wrong_password(self, username):
+        """Test 4: Login with wrong password - should return 401"""
+        try:
+            login_data = {
+                "username": username,
+                "password": "wrong_password"
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/auth/login",
+                json=login_data
+            )
+            
+            if response.status_code == 401:
+                self.log_result("Login with Wrong Password", True, "Correctly rejected login with wrong password (401)")
+                return True
+            else:
+                self.log_result("Login with Wrong Password", False, f"Should return 401 for wrong password but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Login with Wrong Password", False, f"Error testing wrong password: {str(e)}")
+            return False
+    
+    def test_get_auth_me(self, token):
+        """Test 5: Get /auth/me with token"""
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            
+            response = self.session.get(
+                f"{self.backend_url}/auth/me",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                user_id = data.get("id")
+                username = data.get("username")
+                role = data.get("role")
+                email = data.get("email")
+                full_name = data.get("full_name")
+                is_active = data.get("is_active")
+                
+                self.log_result("Get Auth Me", True, f"User data retrieved - ID: {user_id}, Username: {username}, Role: {role}, Email: {email}, Full Name: {full_name}, Active: {is_active}")
+                return data
+            else:
+                self.log_result("Get Auth Me", False, f"Failed to get user data: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Get Auth Me", False, f"Error getting user data: {str(e)}")
+            return None
+    
+    def run_login_user_creation_tests(self):
+        """Run comprehensive login and user creation tests as requested"""
+        print("🚀 Starting Login & User Creation Tests...")
+        print("=" * 60)
+        
+        # Step 1: Register admin user
+        print("\n📝 Step 1: Admin User Registration")
+        self.admin_token, self.admin_id = self.register_test_user("admin")
+        
+        if not self.admin_token:
+            print("❌ Cannot proceed without admin user")
+            return False
+        
+        # Test 1: Create agent user by admin
+        print("\n👤 Test 1: Create Agent User by Admin")
+        user_creation_data, created_user = self.test_admin_create_agent_user(self.admin_token)
+        
+        if not user_creation_data or not created_user:
+            print("❌ Cannot proceed without creating agent user")
+            return False
+        
+        created_username = user_creation_data["username"]
+        created_password = user_creation_data["password"]
+        created_email = user_creation_data["email"]
+        
+        # Test 2: Login with newly created user
+        print("\n🔐 Test 2: Login with Newly Created User")
+        agent_token, agent_user_data = self.test_login_with_created_user(created_username, created_password)
+        
+        # Test 3: Check is_active status
+        print("\n✅ Test 3: Check User is_active Status")
+        user_status = self.test_check_user_is_active(self.admin_token, created_username)
+        
+        # Test 4: Login with wrong password
+        print("\n❌ Test 4: Login with Wrong Password")
+        self.test_login_with_wrong_password(created_username)
+        
+        # Test 5: Get /auth/me with token
+        if agent_token:
+            print("\n👤 Test 5: Get User Info with Token")
+            user_info = self.test_get_auth_me(agent_token)
+            
+            # Verify the user info matches what we created
+            if user_info:
+                if (user_info.get("username") == created_username and 
+                    user_info.get("role") == "agent" and
+                    user_info.get("email") == created_email):
+                    self.log_result("User Info Verification", True, "User info from /auth/me matches created user data")
+                else:
+                    self.log_result("User Info Verification", False, f"User info mismatch - Expected: {created_username}/agent/{created_email}, Got: {user_info.get('username')}/{user_info.get('role')}/{user_info.get('email')}")
+        
+        return True
+
     def run_comprehensive_favorites_tests(self):
         """Run comprehensive favorites API tests as requested in the review"""
         print("🚀 Starting Comprehensive Favorites API Tests...")
