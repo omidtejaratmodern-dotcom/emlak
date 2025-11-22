@@ -107,6 +107,83 @@ async def get_me(current_user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="User not found")
     return User(**user)
 
+# ==================== PASSWORD RESET ENDPOINTS ====================
+
+# Temporary storage for reset codes (in production, use Redis or database)
+reset_codes = {}
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(request: dict):
+    """Send password reset code to user email"""
+    email = request.get("email")
+    if not email:
+        raise HTTPException(status_code=400, detail="Email is required")
+    
+    # Find user by email
+    user = await db.users.find_one({"email": email})
+    if not user:
+        # Don't reveal that email doesn't exist for security
+        return {"message": "If email exists, reset code has been sent"}
+    
+    # Generate 6-digit code
+    import random
+    code = str(random.randint(100000, 999999))
+    
+    # Store code with expiration (10 minutes)
+    from datetime import datetime, timedelta
+    reset_codes[email] = {
+        "code": code,
+        "expires_at": datetime.utcnow() + timedelta(minutes=10),
+        "user_id": user["id"]
+    }
+    
+    # TODO: Send email with code
+    # For now, just log it (in production, use email service)
+    print(f"Password reset code for {email}: {code}")
+    
+    return {"message": "Reset code sent to email", "code": code}  # Remove code in production
+
+@api_router.post("/auth/reset-password")
+async def reset_password(request: dict):
+    """Reset password using code"""
+    email = request.get("email")
+    code = request.get("code")
+    new_password = request.get("new_password")
+    
+    if not email or not code or not new_password:
+        raise HTTPException(status_code=400, detail="Email, code, and new password are required")
+    
+    if len(new_password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    
+    # Check if code exists and is valid
+    if email not in reset_codes:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset code")
+    
+    stored_data = reset_codes[email]
+    
+    # Check expiration
+    from datetime import datetime
+    if datetime.utcnow() > stored_data["expires_at"]:
+        del reset_codes[email]
+        raise HTTPException(status_code=400, detail="Reset code has expired")
+    
+    # Check code match
+    if stored_data["code"] != code:
+        raise HTTPException(status_code=400, detail="Invalid reset code")
+    
+    # Update password
+    hashed_password = get_password_hash(new_password)
+    await db.users.update_one(
+        {"id": stored_data["user_id"]},
+        {"$set": {"password": hashed_password}}
+    )
+    
+    # Remove used code
+    del reset_codes[email]
+    
+    return {"message": "Password reset successful"}
+
 # ==================== PROPERTY ENDPOINTS ====================
 
 @api_router.get("/properties")
