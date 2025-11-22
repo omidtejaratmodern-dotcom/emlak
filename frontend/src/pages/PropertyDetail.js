@@ -28,6 +28,7 @@ const PropertyDetail = () => {
     viewing_time: ''
   });
   const [submittingLead, setSubmittingLead] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   useEffect(() => {
     fetchProperty();
