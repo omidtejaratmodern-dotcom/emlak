@@ -1,11 +1,68 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Bed, Bath, Car, Maximize } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
+import { addFavorite, removeFavorite, getFavorites } from '../lib/api';
+import { toast } from 'sonner';
 
-const PropertyCard = ({ property }) => {
+const PropertyCard = ({ property, onFavoriteChange }) => {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const isRTL = i18n.language === 'fa';
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      checkFavoriteStatus();
+    }
+  }, [user, property.id]);
+
+  const checkFavoriteStatus = async () => {
+    try {
+      const response = await getFavorites();
+      const favorites = response.data.favorites || [];
+      setIsFavorite(favorites.some(fav => fav.property_id === property.id));
+    } catch (error) {
+      console.error('Failed to check favorite status:', error);
+    }
+  };
+
+  const handleToggleFavorite = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!user) {
+      toast.error('برای افزودن به علاقه‌مندی‌ها باید وارد شوید');
+      return;
+    }
+
+    if (isUpdating) return;
+
+    setIsUpdating(true);
+    try {
+      if (isFavorite) {
+        await removeFavorite(property.id);
+        toast.success('از علاقه‌مندی‌ها حذف شد');
+        setIsFavorite(false);
+      } else {
+        await addFavorite(property.id);
+        toast.success('به علاقه‌مندی‌ها اضافه شد');
+        setIsFavorite(true);
+      }
+      
+      // Notify parent component
+      if (onFavoriteChange) {
+        onFavoriteChange(property.id, !isFavorite);
+      }
+    } catch (error) {
+      console.error('Failed to toggle favorite:', error);
+      toast.error('خطا در انجام عملیات');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   const formatPrice = (price) => {
     if (isRTL) {
