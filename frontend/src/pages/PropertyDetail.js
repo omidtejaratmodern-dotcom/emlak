@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
 import { getProperty, addFavorite, removeFavorite, getFavorites, createLead } from '../lib/api';
-import { Bed, Bath, Car, Maximize, Heart, Share2, MapPin, Phone, Mail } from 'lucide-react';
+import { Bed, Bath, Car, Maximize, Heart, Share2, MapPin, Phone, Mail, Copy, X } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
