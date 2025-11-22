@@ -89,32 +89,26 @@ const PropertyDetail = () => {
     const url = window.location.href;
     
     // بررسی اینکه آیا Web Share API در دسترس است (معمولاً موبایل)
-    if (navigator.share && navigator.canShare) {
+    if (navigator.share) {
       try {
-        const shareData = {
+        await navigator.share({
           title: property.title || 'ملک',
           text: property.description || 'مشاهده این ملک',
           url: url,
-        };
-        
-        if (navigator.canShare(shareData)) {
-          await navigator.share(shareData);
-          toast.success('اشتراک‌گذاری با موفقیت انجام شد');
-        } else {
-          copyToClipboard(url);
-        }
+        });
+        toast.success('اشتراک‌گذاری با موفقیت انجام شد');
       } catch (error) {
         // اگر کاربر کنسل کرد، هیچ کاری نکن
         if (error.name === 'AbortError') {
           console.log('Share cancelled');
         } else {
-          console.error('Share failed:', error);
-          copyToClipboard(url);
+          // اگر خطا داشت، modal را نمایش بده
+          setShowShareModal(true);
         }
       }
     } else {
-      // در دسکتاپ یا مرورگرهایی که Web Share API ندارند، لینک را کپی کن
-      copyToClipboard(url);
+      // در دسکتاپ یا مرورگرهایی که Web Share API ندارند، modal را نمایش بده
+      setShowShareModal(true);
     }
   };
 
