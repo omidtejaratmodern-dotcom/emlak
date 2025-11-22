@@ -1591,38 +1591,38 @@ class PropertyTester:
 
 def main():
     """Main test execution"""
-    print("🏠 Real Estate App - Phase 2 Backend API Testing")
+    print("🏠 Real Estate App - Comprehensive Favorites API Testing")
     print("Testing Backend URL:", BACKEND_URL)
     print()
     
     tester = PropertyTester()
     
-    # Run Phase 2 tests (as requested in the review)
+    # Run Comprehensive Favorites API tests (as requested in the review)
     print("=" * 80)
-    print("🚀 PHASE 2 BACKEND API TESTING")
+    print("🚀 COMPREHENSIVE FAVORITES API TESTING")
     print("=" * 80)
     
-    phase2_success = tester.run_phase2_tests()
+    favorites_success = tester.run_comprehensive_favorites_tests()
     
-    # Show Phase 2 test summary
+    # Show test summary
     print("\n" + "=" * 60)
-    print("📊 PHASE 2 TEST SUMMARY")
+    print("📊 FAVORITES API TEST SUMMARY")
     print("=" * 60)
     
-    phase2_tests = [result for result in tester.test_results]
-    total_phase2_tests = len(phase2_tests)
-    passed_phase2_tests = sum(1 for result in phase2_tests if result["success"])
-    failed_phase2_tests = total_phase2_tests - passed_phase2_tests
+    favorites_tests = [result for result in tester.test_results]
+    total_favorites_tests = len(favorites_tests)
+    passed_favorites_tests = sum(1 for result in favorites_tests if result["success"])
+    failed_favorites_tests = total_favorites_tests - passed_favorites_tests
     
-    print(f"Total Phase 2 Tests: {total_phase2_tests}")
-    print(f"Passed: {passed_phase2_tests} ✅")
-    print(f"Failed: {failed_phase2_tests} ❌")
-    if total_phase2_tests > 0:
-        print(f"Success Rate: {(passed_phase2_tests/total_phase2_tests)*100:.1f}%")
+    print(f"Total Favorites API Tests: {total_favorites_tests}")
+    print(f"Passed: {passed_favorites_tests} ✅")
+    print(f"Failed: {failed_favorites_tests} ❌")
+    if total_favorites_tests > 0:
+        print(f"Success Rate: {(passed_favorites_tests/total_favorites_tests)*100:.1f}%")
     
-    if failed_phase2_tests > 0:
-        print("\n❌ FAILED PHASE 2 TESTS:")
-        for result in phase2_tests:
+    if failed_favorites_tests > 0:
+        print("\n❌ FAILED FAVORITES API TESTS:")
+        for result in favorites_tests:
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
@@ -1647,10 +1647,10 @@ def main():
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
-    overall_success = phase2_success and failed_tests == 0
+    overall_success = favorites_success and failed_tests == 0
     
     if overall_success:
-        print("\n🎉 All Phase 2 tests passed! Backend APIs are working correctly.")
+        print("\n🎉 All Favorites API tests passed! Backend APIs are working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
