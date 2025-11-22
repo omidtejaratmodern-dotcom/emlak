@@ -80,22 +80,39 @@ const PropertyDetail = () => {
   };
 
   const handleShare = async () => {
+    if (!property) {
+      toast.error('اطلاعات ملک بارگذاری نشده است');
+      return;
+    }
+
     const url = window.location.href;
     
-    if (navigator.share) {
+    // بررسی اینکه آیا Web Share API در دسترس است (معمولاً موبایل)
+    if (navigator.share && navigator.canShare) {
       try {
-        await navigator.share({
-          title: property.title,
-          text: property.description,
+        const shareData = {
+          title: property.title || 'ملک',
+          text: property.description || 'مشاهده این ملک',
           url: url,
-        });
-        toast.success('اشتراک‌گذاری با موفقیت انجام شد');
+        };
+        
+        if (navigator.canShare(shareData)) {
+          await navigator.share(shareData);
+          toast.success('اشتراک‌گذاری با موفقیت انجام شد');
+        } else {
+          copyToClipboard(url);
+        }
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        // اگر کاربر کنسل کرد، هیچ کاری نکن
+        if (error.name === 'AbortError') {
+          console.log('Share cancelled');
+        } else {
+          console.error('Share failed:', error);
           copyToClipboard(url);
         }
       }
     } else {
+      // در دسکتاپ یا مرورگرهایی که Web Share API ندارند، لینک را کپی کن
       copyToClipboard(url);
     }
   };
