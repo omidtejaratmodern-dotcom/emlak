@@ -9,7 +9,7 @@ i18n
   .use(initReactI18next)
   .init({
     fallbackLng: 'fa',
-    supportedLngs: ['fa', 'en', 'de'],
+    supportedLngs: ['fa', 'en', 'de', 'tr', 'ru'],
     debug: false,
     detection: {
       order: ['localStorage', 'cookie', 'htmlTag'],
