@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Backend API Test Suite for Real Estate Platform - Login & User Creation Testing
-Tests the following endpoints:
-- Admin User Creation: POST /api/admin/users (Create agent user by admin)
-- User Login: POST /api/auth/login (Login with newly created user)
-- User Status Check: GET /api/admin/users (Check is_active status)
-- Authentication: GET /api/auth/me (Get user info with token)
+Backend API Test Suite for Real Estate Platform - Property Deletion Testing
+Tests the following property deletion scenarios:
+- Test 1: Create a test property (POST /api/properties)
+- Test 2: Delete property by owner (DELETE /api/properties/{property_id})
+- Test 3: Verify property is deleted (GET /api/properties/{property_id} should return 404)
+- Test 4: Delete property by different user (should fail with 403)
+- Test 5: Delete property by admin (should succeed)
+- Test 6: Additional tests for edge cases (non-existent property, unauthorized access)
 
 Previous Phase 1 & 2 endpoints also included:
 - Map Settings API - Get Default Settings: GET /api/map-settings
@@ -22,6 +24,7 @@ Previous Phase 1 & 2 endpoints also included:
 - PUT /api/admin/search-fields/{field_id} (Update search field)
 - DELETE /api/admin/search-fields/{field_id} (Delete search field)
 - POST /api/admin/search-fields/reorder (Reorder search fields)
+- Login & User Creation: POST /api/admin/users, POST /api/auth/login, GET /api/auth/me
 """
 
 import requests
