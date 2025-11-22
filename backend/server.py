@@ -960,7 +960,11 @@ async def create_user_admin(
     user_dict["password"] = hashed_password
     
     user_obj = User(**user_dict)
-    await db.users.insert_one(user_dict)  # Insert the dict with password, not the User object
+    # Include the generated ID and timestamps in the dict
+    user_dict_with_id = user_obj.dict()
+    user_dict_with_id["password"] = hashed_password
+    
+    await db.users.insert_one(user_dict_with_id)
     
     return user_obj
 
