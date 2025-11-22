@@ -91,8 +91,16 @@ const PropertyCard = ({ property, onFavoriteChange }) => {
         )}
 
         {/* Favorite Button */}
-        <button className="absolute top-4 right-4 bg-white p-2 rounded-full hover:bg-[#FF6B6B] hover:text-white transition-colors duration-300">
-          <Heart className="w-5 h-5" />
+        <button 
+          onClick={handleToggleFavorite}
+          disabled={isUpdating}
+          className={`absolute top-4 right-4 p-2 rounded-full transition-all duration-300 ${
+            isFavorite 
+              ? 'bg-[#FF6B6B] text-white' 
+              : 'bg-white text-slate-600 hover:bg-[#FF6B6B] hover:text-white'
+          } ${isUpdating ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+        >
+          <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
         </button>
 
         {/* Status */}
