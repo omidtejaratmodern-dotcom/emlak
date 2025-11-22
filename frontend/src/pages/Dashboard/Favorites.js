@@ -34,7 +34,16 @@ const Favorites = () => {
         ) : favorites.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {favorites.map((property) => (
-              <PropertyCard key={property.id} property={property} />
+              <PropertyCard 
+                key={property.id} 
+                property={property}
+                onFavoriteChange={(propertyId, isFavorite) => {
+                  if (!isFavorite) {
+                    // Remove from favorites list
+                    setFavorites(favorites.filter(p => p.id !== propertyId));
+                  }
+                }}
+              />
             ))}
           </div>
         ) : (
