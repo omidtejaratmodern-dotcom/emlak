@@ -400,6 +400,78 @@ const PropertyDetail = () => {
       </div>
 
       <Footer />
+
+      {/* Share Modal */}
+      {showShareModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold">اشتراک‌گذاری ملک</h3>
+              <button
+                onClick={() => setShowShareModal(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            
+            <p className="text-sm text-slate-600 mb-4">
+              لینک این ملک را کپی کنید و با دیگران به اشتراک بگذارید:
+            </p>
+            
+            <div className="flex gap-2 mb-4">
+              <Input
+                value={window.location.href}
+                readOnly
+                className="flex-1"
+              />
+              <Button
+                onClick={() => {
+                  copyToClipboard(window.location.href);
+                  setShowShareModal(false);
+                }}
+                className="bg-[#FF6B6B] hover:bg-[#ff5252]"
+              >
+                <Copy className="w-4 h-4 ml-2" />
+                کپی
+              </Button>
+            </div>
+
+            <div className="border-t pt-4">
+              <p className="text-xs text-slate-500 mb-3">یا از طریق:</p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(property.title + ' - ' + window.location.href)}`, '_blank');
+                    setShowShareModal(false);
+                  }}
+                  className="flex-1 bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600 transition-colors text-sm"
+                >
+                  واتساپ
+                </button>
+                <button
+                  onClick={() => {
+                    window.open(`https://telegram.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(property.title)}`, '_blank');
+                    setShowShareModal(false);
+                  }}
+                  className="flex-1 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 transition-colors text-sm"
+                >
+                  تلگرام
+                </button>
+                <button
+                  onClick={() => {
+                    window.open(`mailto:?subject=${encodeURIComponent(property.title)}&body=${encodeURIComponent(window.location.href)}`, '_blank');
+                    setShowShareModal(false);
+                  }}
+                  className="flex-1 bg-slate-500 text-white py-2 px-4 rounded hover:bg-slate-600 transition-colors text-sm"
+                >
+                  ایمیل
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
