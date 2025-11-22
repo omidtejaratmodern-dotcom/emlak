@@ -395,10 +395,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Map Settings API - Public Endpoint"
-    - "Admin Map Settings Management"
-    - "Search Fields with use_in System"
-    - "Properties Status Filter Verification"
+    - "Comprehensive Favorites API Testing"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
