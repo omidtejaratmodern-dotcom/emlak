@@ -86,6 +86,7 @@ function AppContent() {
                 <Route index element={<Dashboard />} />
                 <Route path="properties" element={<MyProperties />} />
                 <Route path="add-property" element={<AddProperty />} />
+                <Route path="edit-property/:id" element={<EditProperty />} />
                 <Route path="favorites" element={<Favorites />} />
                 <Route path="messages" element={<Messages />} />
                 <Route path="reviews" element={<Reviews />} />
