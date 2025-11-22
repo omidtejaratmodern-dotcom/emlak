@@ -11,6 +11,7 @@ import Properties from './pages/Properties';
 import PropertyDetail from './pages/PropertyDetail';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
 import Dashboard from './pages/Dashboard';
 import MyProperties from './pages/Dashboard/MyProperties';
 import Favorites from './pages/Dashboard/Favorites';
