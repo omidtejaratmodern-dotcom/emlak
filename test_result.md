@@ -443,7 +443,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Login and User Creation API Testing"
+    - "Property Deletion API Testing"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
