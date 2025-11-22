@@ -1828,23 +1828,23 @@ def main():
     
     # Show test summary
     print("\n" + "=" * 60)
-    print("📊 FAVORITES API TEST SUMMARY")
+    print("📊 LOGIN & USER CREATION TEST SUMMARY")
     print("=" * 60)
     
-    favorites_tests = [result for result in tester.test_results]
-    total_favorites_tests = len(favorites_tests)
-    passed_favorites_tests = sum(1 for result in favorites_tests if result["success"])
-    failed_favorites_tests = total_favorites_tests - passed_favorites_tests
+    login_tests = [result for result in tester.test_results]
+    total_login_tests = len(login_tests)
+    passed_login_tests = sum(1 for result in login_tests if result["success"])
+    failed_login_tests = total_login_tests - passed_login_tests
     
-    print(f"Total Favorites API Tests: {total_favorites_tests}")
-    print(f"Passed: {passed_favorites_tests} ✅")
-    print(f"Failed: {failed_favorites_tests} ❌")
-    if total_favorites_tests > 0:
-        print(f"Success Rate: {(passed_favorites_tests/total_favorites_tests)*100:.1f}%")
+    print(f"Total Login & User Creation Tests: {total_login_tests}")
+    print(f"Passed: {passed_login_tests} ✅")
+    print(f"Failed: {failed_login_tests} ❌")
+    if total_login_tests > 0:
+        print(f"Success Rate: {(passed_login_tests/total_login_tests)*100:.1f}%")
     
-    if failed_favorites_tests > 0:
-        print("\n❌ FAILED FAVORITES API TESTS:")
-        for result in favorites_tests:
+    if failed_login_tests > 0:
+        print("\n❌ FAILED LOGIN & USER CREATION TESTS:")
+        for result in login_tests:
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
