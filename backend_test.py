@@ -1343,6 +1343,342 @@ class PropertyTester:
         
         return True
 
+    # ==================== SMS SETTINGS TESTS ====================
+    
+    def test_get_sms_settings_empty(self, admin_token):
+        """Test GET /api/admin/sms-settings when no settings exist"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            response = self.session.get(
+                f"{self.backend_url}/admin/sms-settings",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                expected_fields = ["kavenegar_api_key", "kavenegar_sender_line", "sms_enabled", "test_phone_number"]
+                
+                # Check if all expected fields are present
+                missing_fields = [field for field in expected_fields if field not in data]
+                
+                if not missing_fields:
+                    # Check default values
+                    if (data.get("kavenegar_api_key") is None and 
+                        data.get("kavenegar_sender_line") is None and 
+                        data.get("sms_enabled") == False):
+                        self.log_result("Get SMS Settings (Empty)", True, f"Default empty settings returned correctly with all required fields")
+                        return data
+                    else:
+                        self.log_result("Get SMS Settings (Empty)", False, f"Default values incorrect: {data}")
+                        return None
+                else:
+                    self.log_result("Get SMS Settings (Empty)", False, f"Missing required fields: {missing_fields}")
+                    return None
+            else:
+                self.log_result("Get SMS Settings (Empty)", False, f"Failed to get SMS settings: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Get SMS Settings (Empty)", False, f"Error getting SMS settings: {str(e)}")
+            return None
+    
+    def test_save_sms_settings(self, admin_token):
+        """Test POST /api/admin/sms-settings - Save SMS settings with test data"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            # Test data as specified in the review request
+            settings_data = {
+                "kavenegar_api_key": "test_api_key_123456789",
+                "kavenegar_sender_line": "10004346",
+                "sms_enabled": True,
+                "test_phone_number": "09121234567"
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/admin/sms-settings",
+                json=settings_data,
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify settings are saved correctly
+                if (data.get("kavenegar_sender_line") == "10004346" and
+                    data.get("sms_enabled") == True and
+                    data.get("test_phone_number") == "09121234567"):
+                    
+                    # Check if API key is masked in response
+                    api_key = data.get("kavenegar_api_key", "")
+                    if api_key.startswith("*") and api_key.endswith("789"):
+                        self.log_result("Save SMS Settings", True, f"SMS settings saved successfully with masked API key: {api_key}")
+                        return data
+                    else:
+                        self.log_result("Save SMS Settings", False, f"API key not properly masked in response: {api_key}")
+                        return None
+                else:
+                    self.log_result("Save SMS Settings", False, f"Settings not saved correctly: {data}")
+                    return None
+            else:
+                self.log_result("Save SMS Settings", False, f"Failed to save SMS settings: {response.status_code}", response.text)
+                return None
+                
+        except Exception as e:
+            self.log_result("Save SMS Settings", False, f"Error saving SMS settings: {str(e)}")
+            return None
+    
+    def test_sms_test_endpoint(self, admin_token):
+        """Test POST /api/admin/sms-settings/test - Test SMS sending functionality"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            response = self.session.post(
+                f"{self.backend_url}/admin/sms-settings/test",
+                headers=headers
+            )
+            
+            # Since we're using test API credentials, we expect this to fail with proper error message
+            if response.status_code == 400:
+                data = response.json()
+                error_detail = data.get("detail", "")
+                
+                # Check if error handling works correctly
+                if "SMS test failed" in error_detail or "API" in error_detail:
+                    self.log_result("SMS Test Endpoint", True, f"SMS test correctly failed with test credentials: {error_detail}")
+                    return True
+                else:
+                    self.log_result("SMS Test Endpoint", False, f"Unexpected error message: {error_detail}")
+                    return False
+            elif response.status_code == 200:
+                # If somehow it succeeds (shouldn't with test credentials)
+                data = response.json()
+                self.log_result("SMS Test Endpoint", True, f"SMS test unexpectedly succeeded: {data}")
+                return True
+            else:
+                self.log_result("SMS Test Endpoint", False, f"Unexpected response code: {response.status_code}", response.text)
+                return False
+                
+        except Exception as e:
+            self.log_result("SMS Test Endpoint", False, f"Error testing SMS endpoint: {str(e)}")
+            return False
+    
+    def test_sms_settings_without_auth(self):
+        """Test SMS endpoints without authentication (should return 403)"""
+        try:
+            # Test GET without auth
+            response = self.session.get(f"{self.backend_url}/admin/sms-settings")
+            
+            if response.status_code in [401, 403]:
+                self.log_result("SMS Settings Without Auth (GET)", True, f"Correctly rejected unauthenticated request ({response.status_code})")
+            else:
+                self.log_result("SMS Settings Without Auth (GET)", False, f"Should reject unauthenticated request but got: {response.status_code}")
+            
+            # Test POST without auth
+            settings_data = {
+                "kavenegar_api_key": "test_key",
+                "sms_enabled": True
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/admin/sms-settings",
+                json=settings_data
+            )
+            
+            if response.status_code in [401, 403]:
+                self.log_result("SMS Settings Without Auth (POST)", True, f"Correctly rejected unauthenticated request ({response.status_code})")
+            else:
+                self.log_result("SMS Settings Without Auth (POST)", False, f"Should reject unauthenticated request but got: {response.status_code}")
+            
+            # Test SMS test without auth
+            response = self.session.post(f"{self.backend_url}/admin/sms-settings/test")
+            
+            if response.status_code in [401, 403]:
+                self.log_result("SMS Test Without Auth", True, f"Correctly rejected unauthenticated request ({response.status_code})")
+                return True
+            else:
+                self.log_result("SMS Test Without Auth", False, f"Should reject unauthenticated request but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("SMS Settings Without Auth", False, f"Error testing unauthorized access: {str(e)}")
+            return False
+    
+    def test_sms_settings_non_admin(self, regular_token):
+        """Test SMS endpoints with non-admin user (should return 403)"""
+        try:
+            headers = {"Authorization": f"Bearer {regular_token}"}
+            
+            # Test GET with non-admin
+            response = self.session.get(
+                f"{self.backend_url}/admin/sms-settings",
+                headers=headers
+            )
+            
+            if response.status_code == 403:
+                self.log_result("SMS Settings Non-Admin (GET)", True, "Correctly rejected non-admin request (403)")
+            else:
+                self.log_result("SMS Settings Non-Admin (GET)", False, f"Should reject non-admin request but got: {response.status_code}")
+            
+            # Test POST with non-admin
+            settings_data = {
+                "kavenegar_api_key": "test_key",
+                "sms_enabled": True
+            }
+            
+            response = self.session.post(
+                f"{self.backend_url}/admin/sms-settings",
+                json=settings_data,
+                headers=headers
+            )
+            
+            if response.status_code == 403:
+                self.log_result("SMS Settings Non-Admin (POST)", True, "Correctly rejected non-admin request (403)")
+            else:
+                self.log_result("SMS Settings Non-Admin (POST)", False, f"Should reject non-admin request but got: {response.status_code}")
+            
+            # Test SMS test with non-admin
+            response = self.session.post(
+                f"{self.backend_url}/admin/sms-settings/test",
+                headers=headers
+            )
+            
+            if response.status_code == 403:
+                self.log_result("SMS Test Non-Admin", True, "Correctly rejected non-admin request (403)")
+                return True
+            else:
+                self.log_result("SMS Test Non-Admin", False, f"Should reject non-admin request but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("SMS Settings Non-Admin", False, f"Error testing non-admin access: {str(e)}")
+            return False
+    
+    def test_sms_test_without_settings(self, admin_token):
+        """Test SMS test endpoint without saving settings first (should return 400)"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            response = self.session.post(
+                f"{self.backend_url}/admin/sms-settings/test",
+                headers=headers
+            )
+            
+            if response.status_code == 400:
+                data = response.json()
+                error_detail = data.get("detail", "")
+                
+                if "not configured" in error_detail or "not set" in error_detail:
+                    self.log_result("SMS Test Without Settings", True, f"Correctly rejected test without settings: {error_detail}")
+                    return True
+                else:
+                    self.log_result("SMS Test Without Settings", False, f"Wrong error message: {error_detail}")
+                    return False
+            else:
+                self.log_result("SMS Test Without Settings", False, f"Should return 400 for missing settings but got: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("SMS Test Without Settings", False, f"Error testing SMS without settings: {str(e)}")
+            return False
+    
+    def test_sms_test_without_phone_number(self, admin_token):
+        """Test SMS test endpoint without test_phone_number (should return 400)"""
+        try:
+            headers = {"Authorization": f"Bearer {admin_token}"}
+            
+            # Save settings without test_phone_number
+            settings_data = {
+                "kavenegar_api_key": "test_api_key_123456789",
+                "kavenegar_sender_line": "10004346",
+                "sms_enabled": True
+                # Missing test_phone_number
+            }
+            
+            # First save settings without phone number
+            save_response = self.session.post(
+                f"{self.backend_url}/admin/sms-settings",
+                json=settings_data,
+                headers=headers
+            )
+            
+            if save_response.status_code == 200:
+                # Now try to test SMS
+                response = self.session.post(
+                    f"{self.backend_url}/admin/sms-settings/test",
+                    headers=headers
+                )
+                
+                if response.status_code == 400:
+                    data = response.json()
+                    error_detail = data.get("detail", "")
+                    
+                    if "phone number" in error_detail.lower():
+                        self.log_result("SMS Test Without Phone Number", True, f"Correctly rejected test without phone number: {error_detail}")
+                        return True
+                    else:
+                        self.log_result("SMS Test Without Phone Number", False, f"Wrong error message: {error_detail}")
+                        return False
+                else:
+                    self.log_result("SMS Test Without Phone Number", False, f"Should return 400 for missing phone number but got: {response.status_code}")
+                    return False
+            else:
+                self.log_result("SMS Test Without Phone Number", False, f"Failed to save settings for test: {save_response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_result("SMS Test Without Phone Number", False, f"Error testing SMS without phone number: {str(e)}")
+            return False
+    
+    def run_comprehensive_sms_tests(self):
+        """Run comprehensive SMS functionality tests as requested in the review"""
+        print("🚀 Starting Comprehensive SMS Functionality Tests...")
+        print("=" * 60)
+        
+        # Step 1: Register test users
+        print("\n📝 Step 1: User Registration")
+        self.admin_token, self.admin_id = self.register_test_user("admin")
+        self.regular_user_token, self.regular_user_id = self.register_test_user("user")
+        
+        if not self.admin_token or not self.regular_user_token:
+            print("❌ Cannot proceed without valid users")
+            return False
+        
+        # Test 1: SMS Settings Retrieval (GET /api/admin/sms-settings)
+        print("\n📱 Test 1: SMS Settings Retrieval (Empty Database)")
+        empty_settings = self.test_get_sms_settings_empty(self.admin_token)
+        
+        # Test 2: SMS Settings Save (POST /api/admin/sms-settings)
+        print("\n💾 Test 2: SMS Settings Save")
+        saved_settings = self.test_save_sms_settings(self.admin_token)
+        
+        # Test 3: SMS Test Endpoint (POST /api/admin/sms-settings/test)
+        if saved_settings:
+            print("\n🧪 Test 3: SMS Test Endpoint")
+            self.test_sms_test_endpoint(self.admin_token)
+        
+        # Test 4: Edge Cases - Authentication
+        print("\n🔒 Test 4: Edge Cases - Authentication")
+        self.test_sms_settings_without_auth()
+        
+        # Test 5: Edge Cases - Non-Admin User
+        print("\n🚫 Test 5: Edge Cases - Non-Admin User")
+        self.test_sms_settings_non_admin(self.regular_user_token)
+        
+        # Test 6: Edge Cases - SMS Test Without Settings
+        print("\n❌ Test 6: Edge Cases - SMS Test Without Settings")
+        # First, we need to clear settings or test with fresh admin user
+        fresh_admin_token, _ = self.register_test_user("admin")
+        if fresh_admin_token:
+            self.test_sms_test_without_settings(fresh_admin_token)
+        
+        # Test 7: Edge Cases - SMS Test Without Phone Number
+        print("\n📞 Test 7: Edge Cases - SMS Test Without Phone Number")
+        self.test_sms_test_without_phone_number(self.admin_token)
+        
+        return True
+
     def run_comprehensive_favorites_tests(self):
         """Run comprehensive favorites API tests as requested in the review"""
         print("🚀 Starting Comprehensive Favorites API Tests...")
