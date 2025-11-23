@@ -60,10 +60,22 @@ const SMSSettings = () => {
       return;
     }
 
-    // Save settings first if API key is changed
-    if (settings.kavenegar_api_key && !settings.kavenegar_api_key.startsWith('*')) {
-      await handleSave();
+    if (!settings.kavenegar_api_key || !settings.kavenegar_sender_line) {
+      toast.error('لطفا ابتدا تنظیمات را ذخیره کنید');
+      return;
     }
+
+    // Always save settings before testing to ensure test_phone_number is saved
+    setSaving(true);
+    try {
+      await updateSMSSettings(settings);
+      toast.success('تنظیمات ذخیره شد، در حال ارسال پیامک تست...');
+    } catch (error) {
+      setSaving(false);
+      toast.error('خطا در ذخیره تنظیمات');
+      return;
+    }
+    setSaving(false);
 
     setTesting(true);
     try {
@@ -71,10 +83,13 @@ const SMSSettings = () => {
       setLastTestStatus('success');
       toast.success('پیامک تست با موفقیت ارسال شد!');
       console.log('Test result:', response.data);
+      fetchSettings(); // Refresh to get updated last_test_status
     } catch (error) {
       setLastTestStatus('failed');
       console.error('Test failed:', error);
-      toast.error(error.response?.data?.detail || 'خطا در ارسال پیامک تست');
+      const errorMessage = error.response?.data?.detail || 'خطا در ارسال پیامک تست';
+      toast.error(errorMessage);
+      fetchSettings(); // Refresh to get updated last_test_status
     } finally {
       setTesting(false);
     }
