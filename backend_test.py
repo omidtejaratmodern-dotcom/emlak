@@ -2360,18 +2360,18 @@ class PropertyTester:
 
 def main():
     """Main test execution"""
-    print("🏠 Real Estate App - Property Deletion Testing")
+    print("🏠 Real Estate App - SMS Functionality Testing")
     print("Testing Backend URL:", BACKEND_URL)
     print()
     
     tester = PropertyTester()
     
-    # Run Property Deletion tests (as requested in the review)
+    # Run SMS functionality tests (as requested in the review)
     print("=" * 80)
-    print("🚀 PROPERTY DELETION TESTING")
+    print("🚀 SMS FUNCTIONALITY TESTING")
     print("=" * 80)
     
-    deletion_success = tester.run_comprehensive_property_deletion_tests()
+    sms_success = tester.run_comprehensive_sms_tests()
     
     # Show test summary
     print("\n" + "=" * 60)
