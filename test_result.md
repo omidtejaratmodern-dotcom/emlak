@@ -453,6 +453,10 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "قابلیت 'ذخیره جستجو' کامل پیاده‌سازی شد. لطفا backend endpoints را تست کنید: 1) POST /api/saved-searches برای ایجاد جستجو 2) GET /api/saved-searches برای لیست جستجوها 3) DELETE /api/saved-searches/{search_id} برای حذف. در تست‌ها باید بررسی شود که هر کاربر فقط به جستجوهای خودش دسترسی دارد."
+  - agent: "user"
+    message: "تست ارسال پیامک در بخش ادمین انجام دادم ارسال نشد. لطفاً مشکل را بررسی کنید."
+  - agent: "main"
+    message: "بررسی اولیه انجام شد - تنظیمات SMS در database موجود نیست. لطفاً تست کامل SMS functionality انجام دهید: 1) تست GET /api/admin/sms-settings, 2) تست POST /api/admin/sms-settings با تنظیمات تست, 3) تست POST /api/admin/sms-settings/test. بررسی کنید که آیا endpoint ذخیره تنظیمات کار می‌کند و آیا خطایی در ارسال پیامک تست وجود دارد."
   - agent: "testing"
     message: "✅ BACKEND TESTING COMPLETE: All three Saved Search API endpoints are working perfectly! Comprehensive testing performed with 15 test cases (100% pass rate). Key findings: 1) POST /api/saved-searches correctly creates searches with proper validation and user association, 2) GET /api/saved-searches properly returns user-specific searches with authentication, 3) DELETE /api/saved-searches/{search_id} successfully deletes with proper authorization and cross-user protection, 4) All endpoints handle authentication correctly (403 for unauthorized), 5) User isolation working perfectly - users cannot access each other's searches, 6) Error handling is proper (404 for non-existent resources). Backend API is production-ready for Saved Search functionality."
   - agent: "main"
