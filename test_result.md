@@ -461,12 +461,12 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Comprehensive Website Testing"
-    - "Backend Services Infrastructure"
+    - "SMS Functionality Backend API"
+    - "Frontend SMS Integration"
   stuck_tasks:
     - "Backend Services Not Running - Critical Infrastructure Issue"
-  test_all: true
-  test_priority: "critical_first"
+  test_all: false
+  test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
