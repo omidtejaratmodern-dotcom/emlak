@@ -33,7 +33,7 @@ import uuid
 from datetime import datetime
 
 # Get backend URL from frontend .env
-BACKEND_URL = "https://realestate-admin-19.preview.emergentagent.com/api"
+BACKEND_URL = "https://admin-message-test.preview.emergentagent.com/api"
 
 class PropertyTester:
     def __init__(self):
