@@ -100,9 +100,11 @@ const Header = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => changeLanguage('fa')}>فارسی</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => changeLanguage('en')}>English</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => changeLanguage('de')}>Deutsch</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => changeLanguage('fa')}>🇮🇷 فارسی</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => changeLanguage('en')}>🇬🇧 English</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => changeLanguage('de')}>🇩🇪 Deutsch</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => changeLanguage('tr')}>🇹🇷 Türkçe</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => changeLanguage('ru')}>🇷🇺 Русский</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
