@@ -2375,23 +2375,23 @@ def main():
     
     # Show test summary
     print("\n" + "=" * 60)
-    print("📊 PROPERTY DELETION TEST SUMMARY")
+    print("📊 SMS FUNCTIONALITY TEST SUMMARY")
     print("=" * 60)
     
-    deletion_tests = [result for result in tester.test_results]
-    total_deletion_tests = len(deletion_tests)
-    passed_deletion_tests = sum(1 for result in deletion_tests if result["success"])
-    failed_deletion_tests = total_deletion_tests - passed_deletion_tests
+    sms_tests = [result for result in tester.test_results]
+    total_sms_tests = len(sms_tests)
+    passed_sms_tests = sum(1 for result in sms_tests if result["success"])
+    failed_sms_tests = total_sms_tests - passed_sms_tests
     
-    print(f"Total Property Deletion Tests: {total_deletion_tests}")
-    print(f"Passed: {passed_deletion_tests} ✅")
-    print(f"Failed: {failed_deletion_tests} ❌")
-    if total_deletion_tests > 0:
-        print(f"Success Rate: {(passed_deletion_tests/total_deletion_tests)*100:.1f}%")
+    print(f"Total SMS Tests: {total_sms_tests}")
+    print(f"Passed: {passed_sms_tests} ✅")
+    print(f"Failed: {failed_sms_tests} ❌")
+    if total_sms_tests > 0:
+        print(f"Success Rate: {(passed_sms_tests/total_sms_tests)*100:.1f}%")
     
-    if failed_deletion_tests > 0:
-        print("\n❌ FAILED PROPERTY DELETION TESTS:")
-        for result in deletion_tests:
+    if failed_sms_tests > 0:
+        print("\n❌ FAILED SMS TESTS:")
+        for result in sms_tests:
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
@@ -2416,10 +2416,10 @@ def main():
             if not result["success"]:
                 print(f"  - {result['test']}: {result['message']}")
     
-    overall_success = deletion_success and failed_tests == 0
+    overall_success = sms_success and failed_tests == 0
     
     if overall_success:
-        print("\n🎉 All Property Deletion tests passed! Backend APIs are working correctly.")
+        print("\n🎉 All SMS functionality tests passed! Backend APIs are working correctly.")
         exit(0)
     else:
         print("\n💥 Some tests failed. Please check the issues above.")
