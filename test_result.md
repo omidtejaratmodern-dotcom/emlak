@@ -491,7 +491,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "SMS Settings Frontend Integration"
+    - "About Page - محمد خاوری زاده Profile"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
