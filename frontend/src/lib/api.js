@@ -78,6 +78,11 @@ export const getSMSSettings = () => api.get('/admin/sms-settings');
 export const updateSMSSettings = (data) => api.post('/admin/sms-settings', data);
 export const testSMSSettings = () => api.post('/admin/sms-settings/test');
 
+// Admin - Email Settings Management
+export const getEmailSettings = () => api.get('/admin/email-settings');
+export const updateEmailSettings = (data) => api.post('/admin/email-settings', data);
+export const testEmailSettings = () => api.post('/admin/email-settings/test');
+
 // Admin - Properties Management
 export const getAllPropertiesAdmin = (params) => api.get('/admin/properties', { params });
 export const updatePropertyAdmin = (id, data) => api.put(`/admin/properties/${id}`, data);
