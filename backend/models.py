@@ -259,6 +259,32 @@ class MapSettings(MapSettingsBase):
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 
 
+# Email Settings Models (for SMTP configuration)
+class EmailSettingsBase(BaseModel):
+    email_enabled: bool = False
+    smtp_host: Optional[str] = None  # مثال: smtp.gmail.com
+    smtp_port: int = 587  # پورت پیش‌فرض TLS
+    smtp_username: Optional[str] = None  # ایمیل ارسال‌کننده
+    smtp_password: Optional[str] = None  # رمز عبور یا App Password
+    smtp_from_email: Optional[str] = None  # ایمیل فرستنده (نمایشی)
+    smtp_from_name: Optional[str] = None  # نام فرستنده
+    use_tls: bool = True  # استفاده از TLS
+    test_email: Optional[str] = None  # ایمیل برای تست
+
+class EmailSettingsCreate(EmailSettingsBase):
+    pass
+
+class EmailSettingsUpdate(EmailSettingsBase):
+    pass
+
+class EmailSettings(EmailSettingsBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    last_test_at: Optional[datetime] = None
+    last_test_status: Optional[str] = None  # success, failed
+
+
 # Auth Response Models
 class Token(BaseModel):
     access_token: str
