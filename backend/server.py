@@ -18,6 +18,15 @@ except ImportError:
     KavenegarAPIException = Exception
     KavenegarHTTPException = Exception
 
+# Import Twilio for SMS functionality
+try:
+    from twilio.rest import Client as TwilioClient
+    from twilio.base.exceptions import TwilioRestException
+    TWILIO_AVAILABLE = True
+except ImportError:
+    TWILIO_AVAILABLE = False
+    TwilioRestException = Exception
+
 from models import *
 from auth import (
     get_password_hash, verify_password, create_access_token,
