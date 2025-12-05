@@ -27,8 +27,18 @@ const ForgotPassword = () => {
 
     setLoading(true);
     try {
-      await axios.post(`${API_URL}/api/auth/forgot-password`, { email });
-      toast.success('کد بازیابی به ایمیل شما ارسال شد');
+      const response = await axios.post(`${API_URL}/api/auth/forgot-password`, { email });
+      
+      // Check what methods were used
+      const sentVia = response.data?.sent_via || [];
+      
+      if (sentVia.length > 0) {
+        const methods = sentVia.map(m => m === 'email' ? 'ایمیل' : 'پیامک').join(' و ');
+        toast.success(`کد بازیابی از طریق ${methods} ارسال شد`);
+      } else {
+        toast.success('در صورت وجود حساب، کد بازیابی ارسال شده است');
+      }
+      
       setStep(2);
     } catch (error) {
       console.error('Error:', error);
