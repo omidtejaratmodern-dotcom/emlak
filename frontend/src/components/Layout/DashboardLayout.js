@@ -49,7 +49,8 @@ const DashboardLayout = ({ children }) => {
     { path: '/dashboard/admin/reviews', icon: Star, label: '🔧 مدیریت نقدها', roles: ['admin'] },
     { path: '/dashboard/admin/saved-searches', icon: BookmarkCheck, label: '🔧 مدیریت جستجوهای ذخیره شده', roles: ['admin'] },
     { path: '/dashboard/admin/search-fields', icon: Sliders, label: '🔧 مدیریت فیلدهای جستجو', roles: ['admin'] },
-    { path: '/dashboard/admin/sms-settings', icon: Smartphone, label: '🔧 تنظیمات پیامک (کاوه‌نگار)', roles: ['admin'] },
+    { path: '/dashboard/admin/sms-settings', icon: Smartphone, label: '🔧 تنظیمات پیامک', roles: ['admin'] },
+    { path: '/dashboard/admin/email-settings', icon: Mail, label: '🔧 تنظیمات ایمیل (SMTP)', roles: ['admin'] },
     { path: '/dashboard/admin/map-settings', icon: Map, label: '🔧 تنظیمات نقشه', roles: ['admin'] },
   ];
 
