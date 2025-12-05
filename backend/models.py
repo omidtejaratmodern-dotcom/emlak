@@ -209,12 +209,20 @@ class SearchField(SearchFieldBase):
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 
 
-# SMS Settings Models (for KaveNegar configuration)
+# SMS Settings Models (for KaveNegar and Twilio configuration)
 class SMSSettingsBase(BaseModel):
-    kavenegar_api_key: Optional[str] = None
-    kavenegar_sender_line: Optional[str] = None
+    sms_provider: str = "kavenegar"  # kavenegar, twilio
     sms_enabled: bool = False
     test_phone_number: Optional[str] = None  # برای تست
+    
+    # KaveNegar Settings
+    kavenegar_api_key: Optional[str] = None
+    kavenegar_sender_line: Optional[str] = None
+    
+    # Twilio Settings
+    twilio_account_sid: Optional[str] = None
+    twilio_auth_token: Optional[str] = None
+    twilio_from_number: Optional[str] = None  # شماره ارسال‌کننده Twilio
 
 class SMSSettingsCreate(SMSSettingsBase):
     pass
