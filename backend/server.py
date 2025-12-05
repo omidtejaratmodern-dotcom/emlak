@@ -1287,9 +1287,15 @@ async def update_sms_settings(
         settings_dict["id"] = existing_settings["id"]
         settings_dict["created_at"] = existing_settings["created_at"]
         
-        # If API key is masked (starts with *), don't update it
+        # If credentials are masked (start with *), don't update them
         if settings_dict.get("kavenegar_api_key") and settings_dict["kavenegar_api_key"].startswith("*"):
-            settings_dict["kavenegar_api_key"] = existing_settings["kavenegar_api_key"]
+            settings_dict["kavenegar_api_key"] = existing_settings.get("kavenegar_api_key")
+        
+        if settings_dict.get("twilio_account_sid") and settings_dict["twilio_account_sid"].startswith("*"):
+            settings_dict["twilio_account_sid"] = existing_settings.get("twilio_account_sid")
+        
+        if settings_dict.get("twilio_auth_token") and settings_dict["twilio_auth_token"].startswith("*"):
+            settings_dict["twilio_auth_token"] = existing_settings.get("twilio_auth_token")
         
         settings_obj = SMSSettings(**settings_dict)
         await db.sms_settings.update_one({"id": existing_settings["id"]}, {"$set": settings_obj.dict()})
