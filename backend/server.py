@@ -1298,11 +1298,22 @@ async def update_sms_settings(
         settings_obj = SMSSettings(**settings_dict)
         await db.sms_settings.insert_one(settings_obj.dict())
     
-    # Mask API key in response
+    # Mask sensitive data in response
     response_settings = settings_obj.dict()
+    
+    # Mask KaveNegar API key
     if response_settings.get("kavenegar_api_key"):
         api_key = response_settings["kavenegar_api_key"]
         response_settings["kavenegar_api_key"] = "*" * (len(api_key) - 4) + api_key[-4:] if len(api_key) > 4 else "****"
+    
+    # Mask Twilio credentials
+    if response_settings.get("twilio_account_sid"):
+        sid = response_settings["twilio_account_sid"]
+        response_settings["twilio_account_sid"] = "*" * (len(sid) - 4) + sid[-4:] if len(sid) > 4 else "****"
+    
+    if response_settings.get("twilio_auth_token"):
+        token = response_settings["twilio_auth_token"]
+        response_settings["twilio_auth_token"] = "*" * (len(token) - 4) + token[-4:] if len(token) > 4 else "****"
     
     return SMSSettings(**response_settings)
 
