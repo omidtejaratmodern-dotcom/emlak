@@ -18,7 +18,8 @@ import {
   Smartphone,
   Building2,
   Users,
-  Map
+  Map,
+  Mail
 } from 'lucide-react';
 
 const DashboardLayout = ({ children }) => {
