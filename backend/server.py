@@ -130,6 +130,78 @@ async def get_me(current_user: dict = Depends(get_current_user)):
 # Temporary storage for reset codes (in production, use Redis or database)
 reset_codes = {}
 
+# Helper function to send email
+async def send_email(to_email: str, subject: str, body_html: str):
+    """Send email using configured SMTP settings"""
+    settings = await db.email_settings.find_one({})
+    
+    if not settings or not settings.get("email_enabled"):
+        return False, "Email service not enabled"
+    
+    if not settings.get("smtp_host") or not settings.get("smtp_username") or not settings.get("smtp_password"):
+        return False, "SMTP settings incomplete"
+    
+    try:
+        message = MIMEMultipart()
+        message["From"] = f"{settings.get('smtp_from_name', 'Emlak Alphabet')} <{settings.get('smtp_from_email', settings['smtp_username'])}>"
+        message["To"] = to_email
+        message["Subject"] = subject
+        
+        message.attach(MIMEText(body_html, "html"))
+        
+        await aiosmtplib.send(
+            message,
+            hostname=settings["smtp_host"],
+            port=settings.get("smtp_port", 587),
+            username=settings["smtp_username"],
+            password=settings["smtp_password"],
+            use_tls=settings.get("use_tls", True)
+        )
+        
+        return True, "Email sent successfully"
+    except Exception as e:
+        return False, str(e)
+
+# Helper function to send SMS
+async def send_sms(phone_number: str, message_text: str):
+    """Send SMS using configured SMS provider"""
+    settings = await db.sms_settings.find_one({})
+    
+    if not settings or not settings.get("sms_enabled"):
+        return False, "SMS service not enabled"
+    
+    provider = settings.get("sms_provider", "kavenegar")
+    
+    try:
+        if provider == "kavenegar":
+            if not settings.get("kavenegar_api_key"):
+                return False, "KaveNegar API key not configured"
+            
+            api = KavenegarAPI(settings["kavenegar_api_key"])
+            response = api.sms_send({
+                'sender': settings.get("kavenegar_sender_line", "10004346"),
+                'receptor': phone_number,
+                'message': message_text
+            })
+            return True, "SMS sent via KaveNegar"
+            
+        elif provider == "twilio":
+            if not settings.get("twilio_account_sid") or not settings.get("twilio_auth_token"):
+                return False, "Twilio credentials not configured"
+            
+            client = TwilioClient(settings["twilio_account_sid"], settings["twilio_auth_token"])
+            message = client.messages.create(
+                body=message_text,
+                from_=settings["twilio_from_number"],
+                to=phone_number
+            )
+            return True, "SMS sent via Twilio"
+        else:
+            return False, f"Unsupported SMS provider: {provider}"
+            
+    except Exception as e:
+        return False, str(e)
+
 @api_router.post("/auth/forgot-password")
 async def forgot_password(request: dict):
     """Send password reset code to user email"""
