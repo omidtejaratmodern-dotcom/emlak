@@ -27,6 +27,15 @@ except ImportError:
     TWILIO_AVAILABLE = False
     TwilioRestException = Exception
 
+# Import SMTP for Email functionality
+try:
+    import aiosmtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    SMTP_AVAILABLE = True
+except ImportError:
+    SMTP_AVAILABLE = False
+
 from models import *
 from auth import (
     get_password_hash, verify_password, create_access_token,
