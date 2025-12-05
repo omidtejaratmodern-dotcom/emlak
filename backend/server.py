@@ -1761,6 +1761,159 @@ async def get_category_stats():
     results = await db.properties.aggregate(pipeline).to_list(100)
     return results
 
+
+# ==================== EMAIL SETTINGS MANAGEMENT (ADMIN) ====================
+
+@api_router.get("/admin/email-settings")
+async def get_email_settings(
+    current_user: dict = Depends(get_current_user)
+):
+    """Get email/SMTP settings (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    settings = await db.email_settings.find_one({})
+    
+    if not settings:
+        # Return default empty settings
+        return EmailSettings(
+            email_enabled=False
+        )
+    
+    # Mask SMTP password for security
+    if settings.get("smtp_password"):
+        password = settings["smtp_password"]
+        settings["smtp_password"] = "*" * (len(password) - 4) + password[-4:] if len(password) > 4 else "****"
+    
+    return EmailSettings(**settings)
+
+@api_router.post("/admin/email-settings", response_model=EmailSettings)
+async def update_email_settings(
+    settings_data: EmailSettingsUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update email/SMTP settings (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    existing_settings = await db.email_settings.find_one({})
+    
+    settings_dict = settings_data.dict(exclude_none=True)
+    settings_dict["updated_at"] = datetime.utcnow()
+    
+    if existing_settings:
+        # Update existing settings
+        settings_dict["id"] = existing_settings["id"]
+        settings_dict["created_at"] = existing_settings["created_at"]
+        
+        # If password is masked (starts with *), don't update it
+        if settings_dict.get("smtp_password") and settings_dict["smtp_password"].startswith("*"):
+            settings_dict["smtp_password"] = existing_settings.get("smtp_password")
+        
+        settings_obj = EmailSettings(**settings_dict)
+        await db.email_settings.update_one({"id": existing_settings["id"]}, {"$set": settings_obj.dict()})
+    else:
+        # Create new settings
+        settings_obj = EmailSettings(**settings_dict)
+        await db.email_settings.insert_one(settings_obj.dict())
+    
+    # Mask password in response
+    response_settings = settings_obj.dict()
+    if response_settings.get("smtp_password"):
+        password = response_settings["smtp_password"]
+        response_settings["smtp_password"] = "*" * (len(password) - 4) + password[-4:] if len(password) > 4 else "****"
+    
+    return EmailSettings(**response_settings)
+
+@api_router.post("/admin/email-settings/test")
+async def test_email_settings(
+    current_user: dict = Depends(get_current_user)
+):
+    """Test email settings by sending a test email (admin only)"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get settings
+    settings = await db.email_settings.find_one({})
+    if not settings:
+        raise HTTPException(status_code=400, detail="Email settings not configured")
+    
+    if not settings.get("test_email"):
+        raise HTTPException(status_code=400, detail="Test email address not set")
+    
+    if not settings.get("smtp_host") or not settings.get("smtp_username") or not settings.get("smtp_password"):
+        raise HTTPException(status_code=400, detail="SMTP settings incomplete")
+    
+    if not SMTP_AVAILABLE:
+        raise HTTPException(
+            status_code=500,
+            detail="SMTP library not installed. Run: pip install aiosmtplib"
+        )
+    
+    try:
+        # Create test email message
+        message = MIMEMultipart()
+        message["From"] = f"{settings.get('smtp_from_name', 'Emlak Alphabet')} <{settings.get('smtp_from_email', settings['smtp_username'])}>"
+        message["To"] = settings["test_email"]
+        message["Subject"] = "تست ارسال ایمیل - Emlak Alphabet"
+        
+        body = """
+        <html>
+            <body dir="rtl">
+                <h2>تست ارسال ایمیل</h2>
+                <p>این یک ایمیل تستی از سیستم <strong>Emlak Alphabet</strong> است.</p>
+                <p>اگر این ایمیل را دریافت کردید، یعنی تنظیمات SMTP شما به درستی کار می‌کند.</p>
+                <hr>
+                <p style="color: gray; font-size: 12px;">
+                    این ایمیل به صورت خودکار ارسال شده است.
+                </p>
+            </body>
+        </html>
+        """
+        
+        message.attach(MIMEText(body, "html"))
+        
+        # Send email
+        await aiosmtplib.send(
+            message,
+            hostname=settings["smtp_host"],
+            port=settings.get("smtp_port", 587),
+            username=settings["smtp_username"],
+            password=settings["smtp_password"],
+            use_tls=settings.get("use_tls", True)
+        )
+        
+        # Update test status
+        await db.email_settings.update_one(
+            {"id": settings["id"]},
+            {
+                "$set": {
+                    "last_test_at": datetime.utcnow(),
+                    "last_test_status": "success"
+                }
+            }
+        )
+        
+        return {
+            "success": True,
+            "message": "Test email sent successfully",
+            "sent_to": settings["test_email"]
+        }
+        
+    except Exception as e:
+        # Update test status as failed
+        await db.email_settings.update_one(
+            {"id": settings["id"]},
+            {
+                "$set": {
+                    "last_test_at": datetime.utcnow(),
+                    "last_test_status": f"failed: {str(e)}"
+                }
+            }
+        )
+        raise HTTPException(status_code=400, detail=f"Email test failed: {str(e)}")
+
+
 # Include router
 app.include_router(api_router)
 
