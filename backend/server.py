@@ -1255,15 +1255,22 @@ async def get_sms_settings(
     if not settings:
         # Return default empty settings
         return SMSSettings(
-            kavenegar_api_key=None,
-            kavenegar_sender_line=None,
+            sms_provider="kavenegar",
             sms_enabled=False
         )
     
-    # Mask API key for security (show only last 4 characters)
+    # Mask sensitive data for security (show only last 4 characters)
     if settings.get("kavenegar_api_key"):
         api_key = settings["kavenegar_api_key"]
         settings["kavenegar_api_key"] = "*" * (len(api_key) - 4) + api_key[-4:] if len(api_key) > 4 else "****"
+    
+    if settings.get("twilio_account_sid"):
+        sid = settings["twilio_account_sid"]
+        settings["twilio_account_sid"] = "*" * (len(sid) - 4) + sid[-4:] if len(sid) > 4 else "****"
+    
+    if settings.get("twilio_auth_token"):
+        token = settings["twilio_auth_token"]
+        settings["twilio_auth_token"] = "*" * (len(token) - 4) + token[-4:] if len(token) > 4 else "****"
     
     return SMSSettings(**settings)
 
