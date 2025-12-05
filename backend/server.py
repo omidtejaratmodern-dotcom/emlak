@@ -204,7 +204,7 @@ async def send_sms(phone_number: str, message_text: str):
 
 @api_router.post("/auth/forgot-password")
 async def forgot_password(request: dict):
-    """Send password reset code to user email"""
+    """Send password reset code to user email and/or phone"""
     email = request.get("email")
     if not email:
         raise HTTPException(status_code=400, detail="Email is required")
@@ -212,8 +212,13 @@ async def forgot_password(request: dict):
     # Find user by email
     user = await db.users.find_one({"email": email})
     if not user:
-        # Don't reveal that email doesn't exist for security
-        return {"message": "If email exists, reset code has been sent"}
+        # Security: Don't reveal that email doesn't exist
+        # Return success message but don't actually send anything
+        return {
+            "success": True,
+            "message": "If this email is registered, you will receive a reset code",
+            "sent_via": []
+        }
     
     # Generate 6-digit code
     import random
@@ -227,11 +232,73 @@ async def forgot_password(request: dict):
         "user_id": user["id"]
     }
     
-    # TODO: Send email with code
-    # For now, just log it (in production, use email service)
-    print(f"Password reset code for {email}: {code}")
+    sent_via = []
+    errors = []
     
-    return {"message": "Reset code sent to email", "code": code}  # Remove code in production
+    # Try to send via Email
+    email_body = f"""
+    <html>
+        <body dir="rtl">
+            <h2>بازیابی رمز عبور</h2>
+            <p>سلام <strong>{user.get('full_name', user.get('username'))}</strong> عزیز،</p>
+            <p>کد بازیابی رمز عبور شما:</p>
+            <div style="background-color: #f0f0f0; padding: 20px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 5px; margin: 20px 0;">
+                {code}
+            </div>
+            <p>این کد تا <strong>10 دقیقه</strong> معتبر است.</p>
+            <p style="color: red;">⚠️ این کد را با کسی به اشتراک نگذارید.</p>
+            <hr>
+            <p style="color: gray; font-size: 12px;">
+                اگر درخواست بازیابی رمز عبور نداده‌اید، این ایمیل را نادیده بگیرید.
+            </p>
+        </body>
+    </html>
+    """
+    
+    email_success, email_msg = await send_email(
+        to_email=email,
+        subject="کد بازیابی رمز عبور - Emlak Alphabet",
+        body_html=email_body
+    )
+    
+    if email_success:
+        sent_via.append("email")
+    else:
+        errors.append(f"Email: {email_msg}")
+    
+    # Try to send via SMS (if user has phone number)
+    if user.get("phone"):
+        sms_text = f"کد بازیابی رمز عبور شما: {code}\nاین کد تا 10 دقیقه معتبر است.\nEmlak Alphabet"
+        
+        sms_success, sms_msg = await send_sms(
+            phone_number=user["phone"],
+            message_text=sms_text
+        )
+        
+        if sms_success:
+            sent_via.append("sms")
+        else:
+            errors.append(f"SMS: {sms_msg}")
+    
+    # Log for development (remove in production)
+    print(f"Password reset code for {email}: {code}")
+    print(f"Sent via: {sent_via}")
+    if errors:
+        print(f"Errors: {errors}")
+    
+    if not sent_via:
+        # Neither email nor SMS worked
+        return {
+            "success": False,
+            "message": "Failed to send reset code. Please contact support.",
+            "errors": errors
+        }
+    
+    return {
+        "success": True,
+        "message": f"Reset code sent successfully via {' and '.join(sent_via)}",
+        "sent_via": sent_via
+    }
 
 @api_router.post("/auth/reset-password")
 async def reset_password(request: dict):
