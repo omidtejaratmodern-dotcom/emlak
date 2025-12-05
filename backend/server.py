@@ -1310,55 +1310,102 @@ async def update_sms_settings(
 async def test_sms_settings(
     current_user: dict = Depends(get_current_user)
 ):
-    """Test SMS settings by sending a test message (admin only)"""
+    """Test SMS settings by sending a test message (admin only) - Supports both KaveNegar and Twilio"""
     if current_user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
     
     # Get settings
     settings = await db.sms_settings.find_one({})
-    if not settings or not settings.get("kavenegar_api_key"):
+    if not settings:
         raise HTTPException(status_code=400, detail="SMS settings not configured")
     
     if not settings.get("test_phone_number"):
         raise HTTPException(status_code=400, detail="Test phone number not set")
     
-    # Check if KaveNegar is available
-    if not KAVENEGAR_AVAILABLE:
-        raise HTTPException(
-            status_code=500,
-            detail="KaveNegar library not installed. Run: pip install kavenegar"
-        )
+    # Get provider
+    provider = settings.get("sms_provider", "kavenegar")
+    test_message = "تست ارسال پیامک از پلتفرم املاک - SMS Integration Test"
     
     try:
-        api = KavenegarAPI(settings["kavenegar_api_key"])
-        
-        # Send test message
-        test_message = "تست ارسال پیامک از پلتفرم املاک - KaveNegar Integration Test"
-        
-        response = api.sms_send({
-            'sender': settings.get("kavenegar_sender_line", "10004346"),
-            'receptor': settings["test_phone_number"],
-            'message': test_message
-        })
-        
-        # Update test status in database
-        await db.sms_settings.update_one(
-            {"id": settings["id"]},
-            {
-                "$set": {
-                    "last_test_at": datetime.utcnow(),
-                    "last_test_status": "success"
+        if provider == "kavenegar":
+            # KaveNegar SMS
+            if not settings.get("kavenegar_api_key"):
+                raise HTTPException(status_code=400, detail="KaveNegar API key not configured")
+            
+            if not KAVENEGAR_AVAILABLE:
+                raise HTTPException(
+                    status_code=500,
+                    detail="KaveNegar library not installed. Run: pip install kavenegar"
+                )
+            
+            api = KavenegarAPI(settings["kavenegar_api_key"])
+            response = api.sms_send({
+                'sender': settings.get("kavenegar_sender_line", "10004346"),
+                'receptor': settings["test_phone_number"],
+                'message': test_message
+            })
+            
+            # Update test status
+            await db.sms_settings.update_one(
+                {"id": settings["id"]},
+                {
+                    "$set": {
+                        "last_test_at": datetime.utcnow(),
+                        "last_test_status": "success"
+                    }
                 }
+            )
+            
+            return {
+                "success": True,
+                "provider": "kavenegar",
+                "message": "Test SMS sent successfully via KaveNegar",
+                "message_id": response[0].messageid if response else None,
+                "status": response[0].status if response else None
             }
-        )
-        
-        return {
-            "success": True,
-            "message": "Test SMS sent successfully",
-            "message_id": response[0].messageid if response else None,
-            "status": response[0].status if response else None
-        }
-        
+            
+        elif provider == "twilio":
+            # Twilio SMS
+            if not settings.get("twilio_account_sid") or not settings.get("twilio_auth_token"):
+                raise HTTPException(status_code=400, detail="Twilio credentials not configured")
+            
+            if not settings.get("twilio_from_number"):
+                raise HTTPException(status_code=400, detail="Twilio from number not configured")
+            
+            if not TWILIO_AVAILABLE:
+                raise HTTPException(
+                    status_code=500,
+                    detail="Twilio library not installed. Run: pip install twilio"
+                )
+            
+            client = TwilioClient(settings["twilio_account_sid"], settings["twilio_auth_token"])
+            message = client.messages.create(
+                body=test_message,
+                from_=settings["twilio_from_number"],
+                to=settings["test_phone_number"]
+            )
+            
+            # Update test status
+            await db.sms_settings.update_one(
+                {"id": settings["id"]},
+                {
+                    "$set": {
+                        "last_test_at": datetime.utcnow(),
+                        "last_test_status": "success"
+                    }
+                }
+            )
+            
+            return {
+                "success": True,
+                "provider": "twilio",
+                "message": "Test SMS sent successfully via Twilio",
+                "message_sid": message.sid,
+                "status": message.status
+            }
+        else:
+            raise HTTPException(status_code=400, detail=f"Unsupported SMS provider: {provider}")
+            
     except (KavenegarAPIException, KavenegarHTTPException) as e:
         # Update test status as failed
         await db.sms_settings.update_one(
@@ -1370,7 +1417,19 @@ async def test_sms_settings(
                 }
             }
         )
-        raise HTTPException(status_code=400, detail=f"SMS test failed: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"KaveNegar SMS test failed: {str(e)}")
+    except TwilioRestException as e:
+        # Update test status as failed
+        await db.sms_settings.update_one(
+            {"id": settings["id"]},
+            {
+                "$set": {
+                    "last_test_at": datetime.utcnow(),
+                    "last_test_status": f"failed: {str(e)}"
+                }
+            }
+        )
+        raise HTTPException(status_code=400, detail=f"Twilio SMS test failed: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}")
 
